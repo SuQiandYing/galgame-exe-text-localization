@@ -6,5 +6,5 @@
 
 | 游戏 | 引擎 | 版本 | 验证日期 | 记录 |
 |---|---|---|---|---|
-| はっぴぃ☆マーガレット！ | FVP | HappyMarguerite ver1.2 | 2026-12-25 | [fvp-engine-33ca87ed4a-2026-12-25-29198bda4507](../records/fvp-engine-33ca87ed4a-2026-12-25-29198bda4507.md) |
+| はっぴぃ☆マーガレット！ | FVP | ver1.2 | 2026-12-25 | [fvp-engine-33ca87ed4a-2026-12-25-29198bda4507](../records/fvp-engine-33ca87ed4a-2026-12-25-29198bda4507.md) |
 | 天ノ空レトロスペクト | QLIE | ver1.2 | 2026-12-25 | [qlie-engine-ac547920c7-2026-12-25-b82a3d982352](../records/qlie-engine-ac547920c7-2026-12-25-b82a3d982352.md) |

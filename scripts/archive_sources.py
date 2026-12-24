@@ -17,6 +17,10 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import quote, unquote, urlsplit, urlunsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener, getproxies
 
+if __package__:
+    from .experience_privacy import HOME_PATH
+else:
+    from experience_privacy import HOME_PATH
 
 ROOT = Path(__file__).resolve().parents[1]
 RECORDS_PATH = ROOT / "sources" / "source-records.json"
@@ -436,6 +440,9 @@ def render_note(record: dict[str, object], content: str, content_kind: str) -> s
 
 def write_note(record: dict[str, object], content: str, content_kind: str, note_path: Path) -> dict[str, object]:
     NOTES_ROOT.mkdir(parents=True, exist_ok=True)
+    # Keep the upstream byte digest, and hash the anonymized excerpt separately.
+    record["title"] = HOME_PATH.sub("{PROFILE}", str(record["title"]))
+    content = HOME_PATH.sub("{PROFILE}", content)
     body = render_note(record, content, content_kind)
     atomic_write(note_path, body + "\n")
     record["note_file"] = str(note_path.relative_to(ROOT)).replace("\\", "/")
@@ -582,7 +589,10 @@ def fetch_one(url: str, references: list[str], existing: dict[str, object] | Non
             return write_note(record, clean_web_text(content) if content_kind == "text" else content, content_kind, note_path)
         except (HTTPError, URLError, TimeoutError, ValueError, OSError, UnicodeError) as exc:
             last_error = exc
-    error = f"{type(last_error).__name__}: {last_error}" if last_error else "no fetch candidate"
+    # OS errors can contain host paths and proxy details.
+    error = type(last_error).__name__ if last_error else "no fetch candidate"
+    if isinstance(last_error, HTTPError):
+        error = f"HTTP {last_error.code}"
     if (
         existing
         and existing.get("status") in {"archived", "local-existing", "stale-local"}

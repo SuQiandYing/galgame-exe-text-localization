@@ -8,18 +8,18 @@
       "result": "success",
       "engine": "FVP",
       "game_title": "はっぴぃ☆マーガレット！",
-      "engine_version": "HappyMarguerite ver1.2",
+      "engine_version": "ver1.2",
       "architecture": "x86",
       "verified_at": "2026-12-25",
       "recorded_at": "2026-12-24T19:38:51Z",
       "target_files": [
         {
-          "path": "E:/CROSSNET/HappyMarguerite/Marguerite.exe",
+          "path": "target-0001",
           "role": "主程序",
           "sha256": "2a1e21d42e5f46f10e1173c3043df96429e40c82fc5e0b53f2ea4954126466a7"
         },
         {
-          "path": "E:/CROSSNET/HappyMarguerite/Marguerite.hcb",
+          "path": "target-0002",
           "role": "原始日文脚本",
           "sha256": "1d3b045b75714e6b3bb4e31618ab64a31eebf1c4beb335ae74e62a2cd5d9b3db"
         }
@@ -75,110 +75,110 @@
         {
           "case": "standalone_start_exit",
           "status": "passed",
-          "evidence": "C:/Users/g2985/.codex/visualizations/2026/12/24/01a2a93b-b9f9-7e11-ab79-858b45ea6fde/Marguerite_GBK/验证记录.md"
+          "evidence": "evidence-0002"
         },
         {
           "case": "dialogue",
           "status": "passed",
-          "evidence": "C:/Users/g2985/.codex/visualizations/2026/12/24/01a2a93b-b9f9-7e11-ab79-858b45ea6fde/Marguerite_GBK/line1.png"
+          "evidence": "evidence-0007"
         },
         {
           "case": "wrap",
           "status": "passed",
-          "evidence": "C:/Users/g2985/.codex/visualizations/2026/12/24/01a2a93b-b9f9-7e11-ab79-858b45ea6fde/Marguerite_GBK/long.png"
+          "evidence": "evidence-0010"
         },
         {
           "case": "ruby_and_ampersand",
           "status": "passed",
-          "evidence": "C:/Users/g2985/.codex/visualizations/2026/12/24/01a2a93b-b9f9-7e11-ab79-858b45ea6fde/Marguerite_GBK/mixed.png"
+          "evidence": "evidence-0011"
         },
         {
           "case": "history",
           "status": "passed",
-          "evidence": "C:/Users/g2985/.codex/visualizations/2026/12/24/01a2a93b-b9f9-7e11-ab79-858b45ea6fde/Marguerite_GBK/history.png"
+          "evidence": "evidence-0005"
         },
         {
           "case": "save_advance_load_new_profile",
           "status": "passed",
-          "evidence": "C:/Users/g2985/.codex/visualizations/2026/12/24/01a2a93b-b9f9-7e11-ab79-858b45ea6fde/Marguerite_GBK/验证记录.md"
+          "evidence": "evidence-0002"
         },
         {
           "case": "stock_script_dialogue",
           "status": "passed",
-          "evidence": "C:/Users/g2985/.codex/visualizations/2026/12/24/01a2a93b-b9f9-7e11-ab79-858b45ea6fde/Marguerite_GBK/japanese.png"
+          "evidence": "evidence-0006"
         }
       ],
       "limitations": [
-        "仅验证本机窗口模式、序章样本、历史和新建存档。",
+        "已验证窗口模式下的序章样本、历史记录和新建存档。",
         "脚本原版按长度和 FNV-1a 识别，其余按 CP936 处理。测试节选后续仍含日文记录。"
       ],
       "failure_boundaries": [
-        "复制现有 save 后，原版和新版打开存档菜单均在 0x413479 报 NUMBER_SET Error。空存档副本通过保存、推进和读取。"
+        "使用已有存档时，原版和补丁版打开存档菜单均在 0x413479 报 NUMBER_SET Error。新建存档后保存、推进和读取均通过。"
       ],
       "evidence": [
         {
           "kind": "runtime-trace",
-          "path": "C:/Users/g2985/.codex/visualizations/2026/12/24/01a2a93b-b9f9-7e11-ab79-858b45ea6fde/Marguerite_GBK/runtime.jsonl",
+          "path": "evidence-0001",
           "sha256": "860f749c58568eab905951bbb440d9bfde077147974636becd56825516dff3be"
         },
         {
           "kind": "game-regression",
-          "path": "C:/Users/g2985/.codex/visualizations/2026/12/24/01a2a93b-b9f9-7e11-ab79-858b45ea6fde/Marguerite_GBK/验证记录.md",
+          "path": "evidence-0002",
           "sha256": "d5c9c9c9bf1cf80b2d7a4a95c40a8bb2d3db46317518ffa3ff1c0a93d1f50424"
         },
         {
           "kind": "binary-diff",
-          "path": "C:/Users/g2985/.codex/visualizations/2026/12/24/01a2a93b-b9f9-7e11-ab79-858b45ea6fde/Marguerite_GBK/changes.json",
+          "path": "evidence-0003",
           "sha256": "c3c9b8d0f0cfaad60a532c4e83345bcad44d996a755ffa77760bf1f9d6f99e0f"
         },
         {
           "kind": "test-input",
-          "path": "C:/Users/g2985/.codex/visualizations/2026/12/24/01a2a93b-b9f9-7e11-ab79-858b45ea6fde/Marguerite_GBK/sample/Marguerite.hcb",
+          "path": "evidence-0004",
           "sha256": "0b9ab6ca7e83d69214fe4078ce68c707998936a9d4e1d717e61b98c6e5120bb2"
         },
         {
           "kind": "game-regression",
-          "path": "C:/Users/g2985/.codex/visualizations/2026/12/24/01a2a93b-b9f9-7e11-ab79-858b45ea6fde/Marguerite_GBK/history.png",
+          "path": "evidence-0005",
           "sha256": "1111da207ca52aae36e287e9b98ac0cacde0cdb8ec7fbd5c871b433067d97986"
         },
         {
           "kind": "game-regression",
-          "path": "C:/Users/g2985/.codex/visualizations/2026/12/24/01a2a93b-b9f9-7e11-ab79-858b45ea6fde/Marguerite_GBK/japanese.png",
+          "path": "evidence-0006",
           "sha256": "98fb91ff5cecfc52c2bd677b26386f8cd4f9e00c0160bce4713d8351ceea250c"
         },
         {
           "kind": "game-regression",
-          "path": "C:/Users/g2985/.codex/visualizations/2026/12/24/01a2a93b-b9f9-7e11-ab79-858b45ea6fde/Marguerite_GBK/line1.png",
+          "path": "evidence-0007",
           "sha256": "d7b4affeb19911973f223424cb260a59a40f93e9c61a0432a1ebd1f89a5621e6"
         },
         {
           "kind": "game-regression",
-          "path": "C:/Users/g2985/.codex/visualizations/2026/12/24/01a2a93b-b9f9-7e11-ab79-858b45ea6fde/Marguerite_GBK/load.png",
+          "path": "evidence-0008",
           "sha256": "3f486c9d443b63619eb765b9cca063a9d28b6444aec51d52be4149d74bc0d48f"
         },
         {
           "kind": "game-regression",
-          "path": "C:/Users/g2985/.codex/visualizations/2026/12/24/01a2a93b-b9f9-7e11-ab79-858b45ea6fde/Marguerite_GBK/loaded.png",
+          "path": "evidence-0009",
           "sha256": "be66e243db47630c92f414f4f09bbae30b42ca8fb53e9eeca61ac484cbe26fd1"
         },
         {
           "kind": "game-regression",
-          "path": "C:/Users/g2985/.codex/visualizations/2026/12/24/01a2a93b-b9f9-7e11-ab79-858b45ea6fde/Marguerite_GBK/long.png",
+          "path": "evidence-0010",
           "sha256": "2d96e7313f59f2dd4d9add80dd3028b58164d074a9e2f6f3bff799793804c912"
         },
         {
           "kind": "game-regression",
-          "path": "C:/Users/g2985/.codex/visualizations/2026/12/24/01a2a93b-b9f9-7e11-ab79-858b45ea6fde/Marguerite_GBK/mixed.png",
+          "path": "evidence-0011",
           "sha256": "9b9aada8dc8e47a00d2f37a9dda55a35ae479b0528a7157a6640a9285d22d683"
         },
         {
           "kind": "game-regression",
-          "path": "C:/Users/g2985/.codex/visualizations/2026/12/24/01a2a93b-b9f9-7e11-ab79-858b45ea6fde/Marguerite_GBK/start.png",
+          "path": "evidence-0012",
           "sha256": "459706b72eb192c5905a8e7feb5bcb0031006cda44fa3b6b6665e9dce7b1dc6a"
         }
       ],
       "sources": [],
-      "notes": "最终 EXE SHA-256 de60ec99c8c1391041dfae6cf0a34a3f60801708ab8c811c382853eda250aa99。独立测试目录的程序经系统 D3D9Ex 启动，退出码 0。"
+      "notes": "通过 Direct3D 9Ex 启动并正常退出，退出码为 0。"
     },
     {
       "record_schema": "runtime-experience-v2",
@@ -193,15 +193,15 @@
       "recorded_at": "2026-12-24T22:10:16Z",
       "target_files": [
         {
-          "path": "target_files/0001-天ノ空レトロスペクト.exe",
+          "path": "target-0001",
           "role": "主程序",
           "sha256": "68177672451dac292248ed6d6769762efe7f3fd0d61fa9b83f735058630201af"
         }
       ],
       "runtime": {
         "encoding": {
-          "source": "QLIE 封包中的 .s 文本为 Windows CP932，CRLF 分行。",
-          "translation": "trans/kyou_01_01.s.json 以 UTF-8 读取。中文字符构建时严格编码成 GBK（CP936）。",
+          "source": "封包内的原始脚本使用 CP932，按 CRLF 分行。",
+          "translation": "构建时以 UTF-8 读取译文，严格编码为 GBK（CP936）。",
           "internal": "Delphi AnsiString。译文字形用空闲 CP932 双字节位置代替，缓存键保留内部字码。"
         },
         "decoder": "0x52C8D0 调用 0x48A08C 获取脚本流。0x52C9BF 处按路径、行号和原文字节匹配，0x52C5E8 解析之前替换为内置译文。0x493024 将中文字码映射回 CP936。",
@@ -213,11 +213,11 @@
         },
         "font": "中文使用 SimHei（黑体）与 GB2312_CHARSET 134。日文继续使用原字形。",
         "draw": "0x492960 字形缓存未命中后由 0x492FDC 创建字形，TCanvas.TextOut、TextWidth、TextHeight 共用同一字符串。",
-        "patch_method": "生成独立 x86 PE。在 .qliecn 只读可执行节中保存译文、映射表与代码。中文系统上另行校正初始及定时刷新的窗口标题。"
+        "patch_method": "在独立的 x86 PE 中新增只读可执行节，存放译文、映射表和代码。中文系统上同时校正初始化和定时刷新时的窗口标题。"
       },
       "adapter": {
         "summary": "构建时将译文字形分配到当前脚本未占用的 CP932 双字节位置。运行时在分行后、解析前替换匹配的文本行，沿用原字码步进和缓存键。字形缓存未命中时再还原为 GBK，测宽和绘制共用同一字体与字节。",
-        "scope": "天ノ空レトロスペクト ver1.2 x86 当前原版主程序与 kyou_01_01.s 脚本。",
+        "scope": "适用于该版本的 x86 主程序和首章开篇脚本。",
         "trigger": "SHA-256、分行位置、首字节判断、缓存位置和 GDI 调用均需匹配。",
         "route": [
           {
@@ -249,46 +249,46 @@
         {
           "case": "menu",
           "status": "passed",
-          "evidence": "evidence/0003-plain-menu.png"
+          "evidence": "evidence-0003"
         },
         {
           "case": "citation",
           "status": "passed",
-          "evidence": "evidence/0004-plain-citation.png"
+          "evidence": "evidence-0004"
         },
         {
           "case": "dialogue",
           "status": "passed",
-          "evidence": "evidence/0005-plain-04.png"
+          "evidence": "evidence-0005"
         },
         {
           "case": "wrap",
           "status": "passed",
-          "evidence": "evidence/0006-full-11.png"
+          "evidence": "evidence-0006"
         },
         {
           "case": "next-scene",
           "status": "passed",
-          "evidence": "evidence/0007-full-next.png"
+          "evidence": "evidence-0007"
         },
         {
           "case": "font-and-byte-count",
           "status": "passed",
-          "evidence": "evidence/0008-checks.txt"
+          "evidence": "evidence-0008"
         },
         {
           "case": "clean-launch-exit",
           "status": "passed",
-          "evidence": "evidence/0009-plain.log"
+          "evidence": "evidence-0009"
         },
         {
           "case": "regression",
           "status": "passed",
-          "evidence": "evidence/0010-验证报告.md"
+          "evidence": "evidence-0010"
         }
       ],
       "limitations": [
-        "只内置本次 trans 目录中提供的 19 条首章译文。更新译文需重建 EXE。",
+        "验证范围为首章开篇的 19 条译文。更新译文需要重建程序。",
         "仅验证 Windows 简体中文代码页 936、Win32API BitBlt。",
         "本构建器的双字节候选位置上限为 1240 个，须扣除原脚本已使用的位置。",
         "中文系统上原生退出确认框的日文按钮仍显示乱码，点击标有 Y 的确认按钮可退出。"
@@ -300,57 +300,57 @@
       "evidence": [
         {
           "kind": "runtime-trace",
-          "path": "evidence/0001-full.log",
+          "path": "evidence-0001",
           "sha256": "5bdc4e505c9dcb535adb3afce8ac2dd22db0acb64989c4f4470b2a51ad594f90"
         },
         {
           "kind": "runtime-trace",
-          "path": "evidence/0002-base.log",
+          "path": "evidence-0002",
           "sha256": "8810510f728487720a1f062164efdbab8897120d1013044dd902e97e2ce6a23c"
         },
         {
           "kind": "game-regression",
-          "path": "evidence/0003-plain-menu.png",
+          "path": "evidence-0003",
           "sha256": "ac373644cf856394ba628a4612e4ea0aeff0589a3d87eb7fa3dba7a7547d2feb"
         },
         {
           "kind": "game-regression",
-          "path": "evidence/0004-plain-citation.png",
+          "path": "evidence-0004",
           "sha256": "b82aebdca990aa08be98d4405d1c845be1edd3820ffac349fad0ed640468169e"
         },
         {
           "kind": "game-regression",
-          "path": "evidence/0005-plain-04.png",
+          "path": "evidence-0005",
           "sha256": "e5687faddae886c50fa3766d00c0bdef2b218492e6b37a03730f3691826f0538"
         },
         {
           "kind": "game-regression",
-          "path": "evidence/0006-full-11.png",
+          "path": "evidence-0006",
           "sha256": "c9f285577ca2b44683f02f02cbdf667a352dad7ce02c217833ffefee44dd9511"
         },
         {
           "kind": "game-regression",
-          "path": "evidence/0007-full-next.png",
+          "path": "evidence-0007",
           "sha256": "00ad22999a61b192ecae14d70b9007fc0a80cfeff86f9fb670699f7535d74fdf"
         },
         {
           "kind": "game-regression",
-          "path": "evidence/0008-checks.txt",
+          "path": "evidence-0008",
           "sha256": "10cef7ed5424dac1c94e46a869c40a98f2afd4861f920f2d42bd1e22c232d364"
         },
         {
           "kind": "game-regression",
-          "path": "evidence/0009-plain.log",
+          "path": "evidence-0009",
           "sha256": "a7f2efd4c1239624bfdf216fdcd3a68f1899f09ca996538e4e6aa54a77f951cb"
         },
         {
           "kind": "game-regression",
-          "path": "evidence/0010-验证报告.md",
+          "path": "evidence-0010",
           "sha256": "ccfeb882ca93470aa73841fa658ba1bb930b2ae7f37d6e1fcf07206707092c7c"
         }
       ],
       "sources": [],
-      "notes": "在独立目录和私有桌面运行。19 条译文全部匹配，202 组绘制与测宽字节一致，包含 192 种中文字符与标点。关闭跟踪后重新启动，首句对白区域逐像素一致，正常退出码为 0。输出文件 天ノ空レトロスペクト_CN.exe，SHA-256 ad98200e6aea31a247424a0c8710ec5e78cbb60dd265b746bac69993682a2a42。"
+      "notes": "私有桌面实测 19 条译文全部匹配，202 组绘制和测宽字节一致，覆盖 192 种中文字符与标点。关闭跟踪后重新启动，首句对白区域逐像素一致，正常退出码为 0。"
     }
   ]
 }

@@ -8,6 +8,7 @@ import os
 import re
 import subprocess
 import tempfile
+from collections.abc import Callable
 from contextlib import contextmanager
 from pathlib import Path
 
@@ -18,6 +19,7 @@ STORE = BASE + "experience-records.json"
 GENERATED_PAGE = re.compile(BASE + r"(records|adapters)/(README|[a-z0-9-]+)\.md")
 SUBJECT = "skill: record runtime experience "
 BRANCH = "refs/heads/main"
+VerifyCommit = Callable[[str, list[str]], None]
 
 
 class RemoteGitError(RuntimeError):
@@ -113,7 +115,7 @@ def remote_head() -> str:
     return entry.split()[0]
 
 
-def check_history(upstream: str, head: str) -> None:
+def check_history(upstream: str, head: str, verify_commit: VerifyCommit) -> None:
     # Check every pending commit. A clean working tree can still contain unrelated
     # local history, and checking just the final diff would miss reverted secrets.
     history = f"{upstream}..{head}"
@@ -130,30 +132,34 @@ def check_history(upstream: str, head: str) -> None:
         files = git("diff-tree", "--no-commit-id", "-r", "--name-only", "--no-renames", commit).splitlines()
         if STORE not in files or any(path != STORE and not GENERATED_PAGE.fullmatch(path) for path in files):
             raise RuntimeError(f"Unexpected file in commit {commit[:12]}. Review main manually.")
+        try:
+            verify_commit(commit, files)
+        except ValueError as exc:
+            raise RuntimeError(f"Commit {commit[:12]} failed the publication check. Review it locally.") from exc
 
 
-def push_pending(remote: str, head: str) -> str:
+def push_pending(remote: str, head: str, verify_commit: VerifyCommit) -> str:
     # The checkout can change during project verification or a failed push.
     require_publish_target(remote)
     upstream = remote_head()
     if upstream == head:
         return "up-to-date"
 
-    check_history(upstream, head)
+    check_history(upstream, head, verify_commit)
     git("push", "--no-follow-tags", "origin", f"{head}:{BRANCH}")
     if remote_head() != head:
         raise RuntimeError("Remote main changed during sync. Check the remote before retrying.")
     return "pushed"
 
 
-def sync_result(remote: str) -> dict[str, str]:
+def sync_result(remote: str, verify_commit: VerifyCommit) -> dict[str, str]:
     head = git("rev-parse", "HEAD")
     try:
         try:
-            status = push_pending(remote, head)
+            status = push_pending(remote, head, verify_commit)
         except RemoteGitError:
             # Re-read origin/main before retrying the same commit once.
-            status = push_pending(remote, head)
+            status = push_pending(remote, head, verify_commit)
     except (RuntimeError, OSError) as exc:
         return {"status": "pending", "commit": head, "reason": str(exc)}
     return {"status": status, "commit": head}

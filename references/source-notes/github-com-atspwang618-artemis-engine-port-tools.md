@@ -43,9 +43,9 @@ artemis-engine-port-tools
 （2）ArtemisEngineAndroid目录下新建一个文件local.properties，内容是：
 ---------------------------------
 # 使用双反斜杠转义
-sdk.dir=C\:\\Users\\26241\\AppData\\Local\\Android\\Sdk
+sdk.dir={PROFILE}\\AppData\\Local\\Android\\Sdk
 # 或使用正斜杠（推荐）
-sdk.dir=C:/Users/26241/AppData/Local/Android/Sdk
+sdk.dir={PROFILE}/AppData/Local/Android/Sdk
 ----------------------------------
 （3）将Artemis项目文件的所有游戏资源移动到ArtemisEngineAndroid\app\src\main\assets目录下方
 注意启动ini文件要加入安卓端启动配置信息
@@ -61,9 +61,9 @@ cmd打开ArtemisEngineAndroid目录，运行命令
 （2）asb解密查看：
 用法：
 cmd打开软件，输入命令asbutil.exe的路径 asb文件路径
-例如：C:\Users\26241\Desktop\asbutil.exe C:\Users\26241\Desktop\script.asb
+例如：{PROFILE}\Desktop\asbutil.exe {PROFILE}\Desktop\script.asb
 即可得到这个asb文件里面的明文代码：
-C:\Users\26241>C:\Users\26241\Desktop\asbutil.exe C:\Users\26241\Desktop\script.asb
+{PROFILE}>{PROFILE}\Desktop\asbutil.exe {PROFILE}\Desktop\script.asb
 （3）ios模板包.ipa
 这个是ios的官方逆向模版壳，需要mac电脑进行打包文件，我没有这个，只能拜托大家自行尝试啦！
 （4）artemis Android（支持emote工程）

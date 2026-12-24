@@ -14,8 +14,10 @@ from pathlib import Path
 
 if __package__:
     from . import experience_sync
+    from .experience_privacy import check_public_record, public_record
 else:
     import experience_sync
+    from experience_privacy import check_public_record, public_record
 
 
 ROOT = experience_sync.ROOT
@@ -135,7 +137,7 @@ def prepare_report(
             "encoding": {"source": "填写实际原始编码", "translation": "填写实际译文编码", "internal": "填写实际内部表示"},
             "decoder": "填写实际解码函数、hook 或资源替换入口",
             "length": {"input": "填写输入长度单位", "internal": "填写内部字符串长度单位", "measure": "填写测宽长度单位", "draw": "填写绘制长度单位"},
-            "font": "填写实际字体或字形 atlas 路径",
+            "font": "填写字体选择或字形图集处理方式",
             "draw": "填写实际测宽和绘制路径",
             "patch_method": "填写实际补丁方法",
         },
@@ -148,7 +150,7 @@ def prepare_report(
             "manual_steps": ["填写后续复用前的第一步检查"],
         },
         "validation": [{"case": "dialogue", "status": "passed", "evidence": "填写对白回归证据文件路径"}],
-        "limitations": ["填写不能推广的版本、文件或功能边界"],
+        "limitations": ["填写适用版本、输入类型和功能边界，使用角色描述文件"],
         "evidence": [
             {"kind": "runtime-trace", "path": "填写运行时调用轨迹文件路径"},
             {"kind": "game-regression", "path": "填写游戏回归报告文件路径"},
@@ -670,7 +672,11 @@ def generated_observation_id(observation: dict[str, object]) -> str:
 def load_store() -> dict[str, object]:
     if not STORE.is_file():
         return {"format": FORMAT, "records": []}
-    data = json.loads(STORE.read_text(encoding="utf-8"))
+    return parse_store(STORE.read_text(encoding="utf-8"))
+
+
+def parse_store(content: str) -> dict[str, object]:
+    data = json.loads(content)
     if not isinstance(data, dict) or set(data) - {"format", "records"}:
         raise ValueError("experience-records.json contains unsupported top-level fields")
     if data.get("format") != FORMAT or not isinstance(data.get("records"), list):
@@ -679,6 +685,7 @@ def load_store() -> dict[str, object]:
     seen_ids: set[str] = set()
     seen_identities: set[str] = set()
     for record in records:
+        check_public_record(record)
         record_id = record.get("record_id")
         if not isinstance(record_id, str) or not RECORD_ID_PATTERN.fullmatch(record_id):
             raise ValueError("every stored record needs a valid record_id")
@@ -704,6 +711,7 @@ def load_observation_store() -> dict[str, object]:
     seen_ids: set[str] = set()
     for item in data["observations"]:
         observation = normalize_observation(item, require_evidence_hash=True)
+        check_public_record(observation)
         observation_id = observation.get("observation_id")
         if not isinstance(observation_id, str) or not RECORD_ID_PATTERN.fullmatch(observation_id):
             raise ValueError("every stored observation needs a valid observation_id")
@@ -765,7 +773,7 @@ def render_record(record: dict[str, object]) -> str:
         "",
         "## 目标文件指纹",
         "",
-        "| 文件 | 作用 | SHA-256 |",
+        "| 目标编号 | 作用 | SHA-256 |",
         "|---|---|---|",
     ]
     lines.extend(f"| {tick}{item['path']}{tick} | {item['role']} | {tick}{item['sha256']}{tick} |" for item in record["target_files"])
@@ -783,8 +791,8 @@ def render_record(record: dict[str, object]) -> str:
         f"| 内部长度 | {length['internal']} |",
         f"| 测宽长度 | {length['measure']} |",
         f"| 绘制长度 | {length['draw']} |",
-        f"| 字体路径 | {runtime['font']} |",
-        f"| 绘制路径 | {runtime['draw']} |",
+        f"| 字体与字形 | {runtime['font']} |",
+        f"| 绘制流程 | {runtime['draw']} |",
         f"| 补丁方法 | {runtime['patch_method']} |",
         "",
         "## 适配路线",
@@ -800,7 +808,7 @@ def render_record(record: dict[str, object]) -> str:
     ])
     lines.extend(f"| {item['stage']} | {item['observation']} | {item['change']} |" for item in adapter["route"])
     lines.extend(["", "## 验证结果", ""])
-    lines.extend(f"- ✅ {item['case']} · 证据文件 {item['evidence']}" for item in record["validation"])
+    lines.extend(f"- ✅ {item['case']} · 证据编号 {item['evidence']}" for item in record["validation"])
     if record["evidence"]:
         lines.extend(["", "## 实战证据", ""])
         lines.extend(
@@ -850,7 +858,7 @@ def render_observation(observation: dict[str, object]) -> str:
         "",
         "## 目标文件指纹",
         "",
-        "| 文件 | 作用 | SHA-256 |",
+        "| 目标编号 | 作用 | SHA-256 |",
         "|---|---|---|",
     ]
     lines.extend(f"| {tick}{item['path']}{tick} | {item['role']} | {tick}{item['sha256']}{tick} |" for item in observation["target_files"])
@@ -971,19 +979,23 @@ def render_adapter_index(grouped: dict[str, list[dict[str, object]]]) -> str:
     return "\n".join(lines) + "\n"
 
 
-def write_derived_documents(records: list[dict[str, object]]) -> None:
-    RECORDS_ROOT.mkdir(parents=True, exist_ok=True)
-    ADAPTERS_ROOT.mkdir(parents=True, exist_ok=True)
-    for record in records:
-        atomic_write(record_markdown_path(str(record["record_id"])), render_record(record) + "\n")
+def derived_documents(records: list[dict[str, object]]) -> dict[Path, str]:
+    documents = {}
     grouped: dict[str, list[dict[str, object]]] = {}
     for record in records:
+        documents[record_markdown_path(str(record["record_id"]))] = render_record(record) + "\n"
         grouped.setdefault(str(record["engine"]), []).append(record)
     for engine, engine_records in grouped.items():
         engine_records.sort(key=lambda item: (str(item["verified_at"]), str(item["game_title"]), str(item["record_id"])))
-        atomic_write(adapter_markdown_path(engine), render_adapter(engine, engine_records) + "\n")
-    atomic_write(RECORDS_ROOT / "README.md", render_record_index(records))
-    atomic_write(ADAPTERS_ROOT / "README.md", render_adapter_index(grouped))
+        documents[adapter_markdown_path(engine)] = render_adapter(engine, engine_records) + "\n"
+    documents[RECORDS_ROOT / "README.md"] = render_record_index(records)
+    documents[ADAPTERS_ROOT / "README.md"] = render_adapter_index(grouped)
+    return documents
+
+
+def write_derived_documents(records: list[dict[str, object]]) -> None:
+    for path, content in derived_documents(records).items():
+        atomic_write(path, content)
 
 
 def write_store(records: list[dict[str, object]]) -> None:
@@ -1015,11 +1027,11 @@ def render_observation_index(observations: list[dict[str, object]]) -> str:
     lines = [
         "# 运行时失败与未完成观察",
         "",
-        "这里由 record_runtime_experience.py 自动维护。观察记录保存目标构建中的失败边界和下一步调查动作，不进入成功适配页。",
+        "观察库保存目标构建的失败边界和下一步调查动作。按[观察流程](../README.md#记录未完成的观察)登记证据，使用匿名编号引用本地文件。",
         "",
     ]
     if not observations:
-        lines.append("当前还没有运行时观察记录。遇到失败或只完成部分路径时，可使用 prepare-observation、validate-observation、apply-observation。")
+        lines.append("当前还没有运行时观察记录。")
         return "\n".join(lines) + "\n"
     lines.extend([
         f"当前有 {len(observations)} 条运行时观察记录。",
@@ -1070,6 +1082,7 @@ def validate_report(input_path: Path) -> dict[str, object]:
         record["record_id"] = generated_record_id(record)
     verify_target_files(record)
     bind_evidence_files(record, input_path, require_hash=False)
+    public_record(record)
     atomic_write(input_path, json.dumps(record, ensure_ascii=False, indent=2) + "\n")
     return {
         "valid": True,
@@ -1080,17 +1093,22 @@ def validate_report(input_path: Path) -> dict[str, object]:
     }
 
 
-def use_portable_paths(record: dict[str, object]) -> None:
-    # Keep the original, re-verifiable paths in the local validated report.
-    aliases = {}
-    for field in ("target_files", "evidence"):
-        for index, item in enumerate(record[field], 1):
-            original = item["path"]
-            item["path"] = f"{field}/{index:04d}-{Path(original).name}"
-            if field == "evidence":
-                aliases[original] = item["path"]
-    for item in record["validation"]:
-        item["evidence"] = aliases[item["evidence"]]
+def verify_public_commit(commit: str, files: list[str]) -> None:
+    # Offline sync must check the actual Git objects, including intermediate commits.
+    content = experience_sync.git("show", f"{commit}:{experience_sync.STORE}")
+    store = parse_store(content)
+    message = experience_sync.git("show", "-s", "--format=%B", commit)
+    if not any(message == experience_sync.SUBJECT + item["record_id"] for item in store["records"]):
+        raise ValueError("Unexpected experience commit message")
+    if json.dumps(store, ensure_ascii=False, indent=2) != content:
+        raise ValueError("Pending experience JSON differs from the validated records")
+    pages = derived_documents(store["records"])
+    for name in files:
+        if name == experience_sync.STORE:
+            continue
+        expected = pages.get(ROOT / name)
+        if expected is None or experience_sync.git("show", f"{commit}:{name}") != expected.strip():
+            raise ValueError("Pending Markdown differs from the validated records")
 
 
 def apply_report(input_path: Path, replace: bool) -> dict[str, object]:
@@ -1099,7 +1117,7 @@ def apply_report(input_path: Path, replace: bool) -> dict[str, object]:
         experience_sync.require_clean_outputs()
         result = store_report(input_path, replace)
         # Remote errors must never roll back a verified local commit.
-        result["sync"] = experience_sync.sync_result(remote)
+        result["sync"] = experience_sync.sync_result(remote, verify_public_commit)
         return result
 
 
@@ -1112,6 +1130,7 @@ def store_report(input_path: Path, replace: bool) -> dict[str, object]:
     bind_evidence_files(candidate, input_path, require_hash=True)
     if candidate["record_id"] is None:
         candidate["record_id"] = generated_record_id(candidate)
+    candidate = public_record(candidate)
     stored = load_store()
     records = list(stored["records"])
     store_before = STORE.read_text(encoding="utf-8") if STORE.is_file() else None
@@ -1126,9 +1145,6 @@ def store_report(input_path: Path, replace: bool) -> dict[str, object]:
     if existing_index is None:
         existing_index = next((index for index, record in enumerate(records) if record["record_id"] == candidate["record_id"]), None)
     existing = records[existing_index] if existing_index is not None else None
-    # Preserve exact replays of early records that used absolute paths.
-    if existing is None or comparison_payload(existing) != comparison_payload(candidate):
-        use_portable_paths(candidate)
     if existing is None:
         records.append(candidate)
         action = "added"
@@ -1193,6 +1209,7 @@ def validate_observation_report(input_path: Path) -> dict[str, object]:
         observation["observation_id"] = generated_observation_id(observation)
     verify_target_files(observation)
     bind_observation_evidence(observation, input_path, require_hash=False)
+    public_record(observation)
     atomic_write(input_path, json.dumps(observation, ensure_ascii=False, indent=2) + "\n")
     return {
         "valid": True,
@@ -1212,6 +1229,7 @@ def apply_observation_report(input_path: Path, replace: bool) -> dict[str, objec
     bind_observation_evidence(candidate, input_path, require_hash=True)
     if candidate["observation_id"] is None:
         candidate["observation_id"] = generated_observation_id(candidate)
+    candidate = public_record(candidate)
     stored = load_observation_store()
     observations = list(stored["observations"])
     store_before = OBSERVATION_STORE.read_text(encoding="utf-8") if OBSERVATION_STORE.is_file() else None
@@ -1527,7 +1545,7 @@ def main() -> None:
         else:
             with experience_sync.iteration_lock():
                 remote = experience_sync.require_publish_checkout()
-                result = {"sync": experience_sync.sync_result(remote)}
+                result = {"sync": experience_sync.sync_result(remote, verify_public_commit)}
         print(json.dumps(result, ensure_ascii=False))
         if result["sync"]["status"] not in {"pushed", "up-to-date"}:
             raise SystemExit(2)

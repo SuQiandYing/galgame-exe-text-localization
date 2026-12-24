@@ -19,21 +19,21 @@ GARbro 的 236 个标签按资源表行名整理，用于资源信息检索。�
 
 ## 真实运行时验证
 
-经验数据当前为空。没有把开源项目、工具输出、教程作者报告或样例 harness 记为商业游戏成功经验。Windows 示例实验验证自编程序的 CP932、CP936、UTF-8、长度、测宽、字形和绘制链。
+已验证的游戏构建见[版本实战记录](../references/iteration/records/README.md)。Windows 示例实验验证自编程序的 CP932、CP936、UTF-8、长度、测宽、字形和绘制链。
 
 真实游戏记录需要目标 EXE/DLL 指纹、运行时轨迹和游戏回归证据。成功后由自动迭代脚本生成版本记录和运行时路线适配页。
 
 ## 项目检查
 
-最近一次完整检查结果保存在 [project-verification.json](project-verification.json)。主要检查包括 GARbro 数据与紧凑索引一致性、运行时案例路由、本地来源卡片、891 条有效 Markdown 链接、迭代数据和目录整洁度。
+最近一次完整检查结果保存在 [project-verification.json](project-verification.json)。主要检查包括 GARbro 数据与紧凑索引一致性、运行时案例路由、本地来源卡片、Markdown 链接有效性、迭代数据和目录整洁度。
 
 最近一次来源刷新检查了 208 个网址，208 个来源保留可读本地内容，0 个刷新失败，0 个来源被判定为过期。
 
 Win32 harness、x86 EXE 实验和 x64 EXE 实验均在当前 Windows 主机通过。实验实际修改的是本项目新编译样例 EXE 中的代码页记录，并回归 CP932、CP936 和 UTF-8 文本、测宽、字形、绘制、换行与异常输入。
 
-在 Skill 根目录运行
+在 Skill 根目录运行以下命令。`$skillValidator` 指向本地安装的技能校验脚本。
 
     python -B scripts/build_catalog.py check
     python -B scripts/verify_project.py
-    python -B C:\Users\g2985\.codex\skills\.system\skill-creator\scripts\quick_validate.py .
+    python -B $skillValidator .
 

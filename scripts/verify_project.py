@@ -4,16 +4,20 @@ import argparse
 import hashlib
 import json
 import re
+import unicodedata
 from pathlib import Path
+from urllib.parse import unquote
 
+from experience_privacy import ABSOLUTE_PATH, FILENAME, HOME_PATH, check_identity
 from record_runtime_experience import (
     FORMAT,
     OBSERVATION_FORMAT,
-    adapter_markdown_path,
+    derived_documents,
     load_store,
     load_observation_store,
     observation_markdown_path,
-    record_markdown_path,
+    render_observation,
+    render_observation_index,
 )
 from audit_documentation import audit_documents
 
@@ -127,31 +131,16 @@ def check_runtime_experience() -> dict[str, int]:
         raise ValueError("Runtime experience store could not be normalized consistently")
     records_root = ROOT / "references" / "iteration" / "records"
     adapters_root = ROOT / "references" / "iteration" / "adapters"
-    expected_records: set[str] = set()
-    expected_adapters: set[str] = set()
-    for record in data["records"]:
-        record_id = str(record["record_id"])
-        engine = str(record["engine"])
-        record_file = record_markdown_path(record_id)
-        adapter_file = adapter_markdown_path(engine)
-        if not record_file.is_file():
-            raise ValueError(f"Runtime experience Markdown is missing: {record_id}")
-        if not adapter_file.is_file():
-            raise ValueError(f"Runtime adapter Markdown is missing: {engine}")
-        expected_records.add(record_file.name)
-        expected_adapters.add(adapter_file.name)
-        adapter_text = adapter_file.read_text(encoding="utf-8")
-        if record_id not in adapter_text:
-            raise ValueError(f"Runtime adapter does not contain record: {record_id}")
-    actual_records = {path.name for path in records_root.glob("*.md") if path.name != "README.md"}
-    actual_adapters = {path.name for path in adapters_root.glob("*.md") if path.name != "README.md"}
-    if actual_records != expected_records:
-        raise ValueError("Runtime experience record Markdown set is out of sync")
-    if actual_adapters != expected_adapters:
-        raise ValueError("Runtime adapter Markdown set is out of sync")
+    expected = derived_documents(data["records"])
+    actual = set(records_root.glob("*.md")) | set(adapters_root.glob("*.md"))
+    if actual != expected.keys():
+        raise ValueError("Runtime experience Markdown set is out of sync")
+    for page, content in expected.items():
+        if page.read_text(encoding="utf-8") != content:
+            raise ValueError(f"Generated page differs from the checked records: {page.name}")
     return {
         "runtime_experience_records": len(data["records"]),
-        "runtime_experience_adapters": len(expected_adapters),
+        "runtime_experience_adapters": len({record["engine"] for record in data["records"]}),
     }
 
 
@@ -172,14 +161,14 @@ def check_runtime_observations() -> dict[str, int]:
         path = observation_markdown_path(observation_id)
         if not path.is_file():
             raise ValueError(f"Runtime observation Markdown is missing: {observation_id}")
-        if observation_id not in path.read_text(encoding="utf-8"):
-            raise ValueError(f"Runtime observation Markdown does not contain its id: {observation_id}")
+        if path.read_text(encoding="utf-8") != render_observation(observation) + "\n":
+            raise ValueError(f"Runtime observation Markdown differs from the checked record: {observation_id}")
         expected.add(path.name)
     actual = {path.name for path in observation_root.glob("*.md") if path.name != "README.md"}
     if actual != expected:
         raise ValueError("Runtime observation Markdown set is out of sync")
-    if not (observation_root / "README.md").is_file():
-        raise ValueError("Runtime observation README is missing")
+    if (observation_root / "README.md").read_text(encoding="utf-8") != render_observation_index(data["observations"]):
+        raise ValueError("Runtime observation index is out of sync")
     return {"runtime_observations": len(data["observations"])}
 
 
@@ -270,6 +259,34 @@ def check_clean_sources() -> dict[str, int]:
     return {"source_files": len(source_files), "raw_source_files": 0}
 
 
+def check_public_files() -> None:
+    # The skill and iteration guide may name repository files. Engine reference
+    # pages also cite filenames from published third-party implementations.
+    files = [path for path in ROOT.rglob("*") if ".git" not in path.parts and path.is_file()]
+    names = {path.name for path in files}
+    guides = {
+        "README.md", "SKILL.md", "reports/coverage.md",
+        "references/documentation-conventions.md", "references/ai-investigation-workflow.md",
+    }
+    for path in files:
+        name = path.relative_to(ROOT).as_posix()
+        if path.suffix.lower() not in {".md", ".json", ".py", ".cpp"}:
+            continue
+        text = path.read_text(encoding="utf-8")
+        # Upstream documentation includes public examples of installation paths.
+        is_excerpt = name.startswith("references/source-notes/")
+        if HOME_PATH.search(text) or (not is_excerpt and ABSOLUTE_PATH.search(text)):
+            raise ValueError(f"Remove machine-specific paths from {name}")
+        if is_excerpt or path.suffix.lower() != ".md":
+            continue
+        prose = re.sub(r"https?://[^\s)]+", "", text)
+        prose = unicodedata.normalize("NFKC", unquote(prose))
+        check_identity(prose, name)
+        if name in guides or name.startswith("references/iteration/"):
+            if any(match.group() not in names for match in FILENAME.finditer(prose)):
+                raise ValueError(f"Describe local files by their role in {name}")
+
+
 def check_clean_layout() -> dict[str, int]:
     forbidden = []
     for path in ROOT.rglob("*"):
@@ -286,6 +303,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Verify the skill and its local references.")
     parser.add_argument("--check-only", action="store_true", help="verify without updating reports")
     args = parser.parse_args()
+    check_public_files()
     result = check_catalogue()
     catalogue = json.loads(CATALOGUE.read_text(encoding="utf-8"))
     result.update(check_reader_notes(catalogue))
