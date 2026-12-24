@@ -1,0 +1,45 @@
+{
+  "record_schema": "runtime-observation-v1",
+  "observation_id": null,
+  "status": "partial",
+  "engine": "运行时路线标签",
+  "game_title": "实际游戏标题",
+  "engine_version": "实际版本或构建标签",
+  "architecture": "x86 或 x64",
+  "observed_at": "2026-12-24",
+  "target_files": [
+    {
+      "path": "目标 EXE 或 DLL 的绝对路径",
+      "role": "主程序或实际加载模块",
+      "sha256": "由 prepare-observation 生成的 SHA-256"
+    }
+  ],
+  "symptom": "可重复触发的乱码、截断、换行、字形或绘制现象",
+  "last_known_good": "最后一个已经正确的边界",
+  "first_bad_boundary": "第一个出现错误数据、计数、字形或绘制结果的边界",
+  "runtime": {
+    "decoder": "实际 decoder、hook、转换参数或未定位状态",
+    "length": {
+      "input": "输入字节数和单位",
+      "internal": "内部字符串长度和单位",
+      "measure": "测宽输入与计数单位",
+      "draw": "绘制输入与计数单位"
+    },
+    "font": "字体、fallback、glyph 或 atlas 观察",
+    "draw": "测宽、布局和最终绘制路径"
+  },
+  "failure_boundaries": [
+    "已确认的失败边界"
+  ],
+  "evidence": [
+    {
+      "kind": "runtime-observation",
+      "path": "运行时观察日志、截图索引或报告路径"
+    }
+  ],
+  "next_steps": [
+    "下一次调查的第一步"
+  ],
+  "sources": [],
+  "notes": ""
+}

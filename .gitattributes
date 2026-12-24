@@ -1,0 +1,3 @@
+* text=auto eol=lf
+# verify_project.py checks the SHA-256 of the original bytes of each source note.
+references/source-notes/*.md -text

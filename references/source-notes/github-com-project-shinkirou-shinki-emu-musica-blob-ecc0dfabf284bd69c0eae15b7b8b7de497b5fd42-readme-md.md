@@ -1,0 +1,133 @@
+# Shinki Musica
+
+## 资料卡片
+
+- 原始网址：https://github.com/Project-Shinkirou/shinki-emu-musica/blob/ecc0dfabf284bd69c0eae15b7b8b7de497b5fd42/README.md
+- 实际读取地址：https://raw.githubusercontent.com/Project-Shinkirou/shinki-emu-musica/ecc0dfabf284bd69c0eae15b7b8b7de497b5fd42/README.md
+- 来源类型：github-fixed-file
+- 资料状态：archived
+- 抓取时间：2026-12-24T05:20:30.620369+00:00
+- 内容校验：4010ab529cfd7c2b97545017058ff9878ad70d230979d0d885d3e097abb77441
+
+## 本地使用范围
+
+本页是该来源的本地资料卡片。网页只提取可读正文，固定提交只保留可读文本或源码内容。页面导航、脚本、样式和原始 HTML 没有进入本地资料层。
+
+本项目中引用它的文档：
+
+- [references/implementation-notes/ai5-ai6-silky-yane-musica.md](../implementation-notes/ai5-ai6-silky-yane-musica.md)
+
+## 提取内容
+
+````markdown
+# Shinki Musica
+
+First-party PAZ/SC engine with the ShinkiEMU C ABI v3 (`shinki.emu.musica`). The dynamic entry exports `shinki_emu_query`; static hosts call `musica_query`. See the [engine notes](Source/Families/shinki-emu-musica/README.md), [formats and behavior](docs/en/cores/shinki-emu-musica.md), and [source origins](ORIGINS.md).
+
+## Screenshots
+
+Captured directly with `shinki-emu-headless run` (`shinki.emu.musica` 0.1.0-beta.6, 1280×720) using user-supplied game data (*Natsuzora no Perseus*).
+
+<table>
+  <tr>
+    <td><img src="docs/assets/screenshots/title.webp" alt="Shinki Musica headless capture — Natsuzora no Perseus opening title card"></td>
+    <td><img src="docs/assets/screenshots/gameplay.webp" alt="Shinki Musica headless capture — Natsuzora no Perseus in-game scene"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>Vertical Japanese typography &amp; opening sequence</sub></td>
+    <td align="center"><sub>Hardware offscreen compositing &amp; translucent dialogue overlay</sub></td>
+  </tr>
+</table>
+
+## Build and test
+
+For local staging, place the ShinkiEMU-CoreKit checkout at `../CoreKit` at the exact revision in [CI](.github/workflows/ci.yml). Use the Rust toolchain in `rust-toolchain.toml` and install the native tools listed in CI.
+
+```sh
+cargo build --locked --release -p shinki-emu-core-shinki-emu-musica
+cargo test --locked -p shinki-emu-musica --lib paz::tests::
+cargo test --locked -p shinki-emu-musica-cli
+```
+
+## Offline SC localization
+
+Query `shinki.emu.patch_transform` version `1` and invoke `localize-script-v1`
+with the bytes of one already expanded SC file. The caller extracts the script
+and resolves `.include` directives. No session or game paths are needed.
+
+The UTF-8 JSON parameters have exactly two fields:
+
+```json
+{
+  "encoding": "shift_jis",
+  "translation_table": {
+    "version": 2,
+    "source_encoding": "cp932",
+    "hash_collision_policy": "first_record",
+    "names": [],
+    "dialogue": []
+  }
+}
+```
+
+`encoding` is the script's primary encoding (`shift_jis` or `gbk`). Native SC
+detection can select the other encoding if it strictly decodes more lines.
+`source_encoding` describes the table's original text bytes (`cp932` or `gbk`).
+Each `names` or `dialogue` record has exactly three fields: `source_hash` (the
+31-bit Musica 131 rolling hash of the original display bytes), `source_sha256`
+(64 hex digits for auditing), and `text` (UTF-8 replacement text, at most 64 KiB,
+no NUL). The first record for a hash wins within each array, and names take
+precedence over dialogue. The SHA-256 does not affect lookup.
+
+Parameters are limited to 1 MiB; source and rewritten SC are each limited to
+16 MiB. Musica validates the rewritten script before calling the sink. The sink
+receives the complete native SC bytes if nonempty, with translated display
+operands and original control flow. Request or rewrite errors emit no bytes;
+a sink error is returned unchanged.
+
+## CI packages
+
+[CI](.github/workflows/ci.yml) builds from this repository and a pinned CoreKit checkout. It resolves runtime and license dependencies from the Cargo build report, then stages and verifies each artifact before upload.
+
+| Output | Targets |
+| --- | --- |
+| Standalone ZIP, `core.json`, and `receipt.json` | Windows x64, Linux x64, macOS Intel and arm64, Android x64 and arm64 (API 28) |
+| Already-linked framework staging input with `origin.json` | iOS arm64 device, iOS arm64 and x64 simulators (minimum iOS 16) |
+| Local OpenHarmony HAP input | `aarch64-unknown-linux-ohos`, DevEco native SDK via `OHOS_SDK_NATIVE` |
+
+Branch pushes and pull requests use version `0.0.0-ci.<run-number>`. To stage a release candidate, dispatch CI with an exact SemVer such as `0.1.0-rc.1`. The native ABI descriptor uses that build version, and the package records this repository's exact checkout commit. Outside release runs, private repositories upload verified CI artifacts; public uploads require license review and the `upload_reviewed_public_artifact` dispatch option.
+
+### Publish a standalone release
+
+1. Review redistribution and publish the required ShinkiEMU Manager release first.
+2. Tag a reviewed commit already on this repository's `main`. Use the exact product SemVer as the tag, for example `0.1.0-beta.1`, with no prefix. Reserve creation, updates, and deletion of these tags for release maintainers in the repository ruleset.
+3. CI builds version `<SemVer>` and publishes only the verified standalone ZIPs after all six standalone targets succeed. iOS and OpenHarmony composition inputs stay separate. If the build needs a retry, rerun all jobs for that tag run.
+
+### Local OpenHarmony input
+
+Use the DevEco OpenHarmony native SDK 5.0.5 (API 17). Set `OHOS_SDK_NATIVE` to its `sdk/default/openharmony/native` directory and configure the ARM64 Clang wrappers and linker as described in the [Rust OpenHarmony target guide](https://doc.rust-lang.org/rustc/platform-support/openharmony.html). With those tools on `PATH`, build the local HAP input:
+
+```sh
+rustup target add aarch64-unknown-linux-ohos
+export CC_aarch64_unknown_linux_ohos=aarch64-unknown-linux-ohos-clang.sh
+export CXX_aarch64_unknown_linux_ohos=aarch64-unknown-linux-ohos-clang++.sh
+mkdir -p .work
+cargo build --locked --release --lib -p shinki-emu-core-shinki-emu-musica \
+  --target aarch64-unknown-linux-ohos --message-format=json-render-diagnostics \
+  > .work/ohos-cargo.jsonl
+```
+
+Use that JSON log with the same CoreKit resolver, staging tool, and verifier as CI, passing `--target aarch64-unknown-linux-ohos --mode signed-input`. The OpenHarmony host composes the library as `libshinki_emu_core_musica.so`. The iOS and OpenHarmony inputs are for host composition; the host handles bundle signing.
+
+The [developer CLI](Source/Programs/shinki-emu-musica-cli/README.md) inspects local PAZ/SC data and converts user-provided profiles. No games, keys, or private saves are included. See [third-party notices](THIRD_PARTY_NOTICES.md).
+
+## Licensing
+
+This core as a whole is [GPL-3.0-only](LICENSE-GPL-3.0). Earlier grants remain valid for the code they cover. Retain the original [MIT](LICENSE-MIT) and [Apache](LICENSE-APACHE) notices. Third-party code and assets keep their own licenses.
+
+````
+
+## 证据边界
+
+这份资料只支持来源页面或固定提交实际写出的内容。它不自动证明其它游戏版本、其它引擎分支或目标商业 EXE 具有相同的运行时路径。
+

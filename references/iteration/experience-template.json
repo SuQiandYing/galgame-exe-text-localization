@@ -1,0 +1,84 @@
+{
+  "engine": "CatSystem2",
+  "game_title": "填写实际游戏标题",
+  "engine_version": "填写实际引擎或游戏版本",
+  "architecture": "x86",
+  "verified_at": "2026-12-24",
+  "result": "success",
+  "target_files": [
+    {
+      "path": "game.exe",
+      "role": "主程序",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "path": "data/start.scn",
+      "role": "脚本资源",
+      "sha256": "1111111111111111111111111111111111111111111111111111111111111111"
+    }
+  ],
+  "runtime": {
+    "encoding": {
+      "source": "CP932",
+      "translation": "CP936",
+      "internal": "UTF-16"
+    },
+    "decoder": "填写实际解码函数、hook 或资源替换入口",
+    "length": {
+      "input": "填写输入字节单位",
+      "internal": "填写内部字符串单位",
+      "measure": "填写测宽使用的单位",
+      "draw": "填写绘制调用使用的单位"
+    },
+    "font": "填写实际字体或字形 atlas 路径",
+    "draw": "填写实际测宽和绘制路径",
+    "patch_method": "填写资源补丁、代理 DLL、源码改动或机器码差分"
+  },
+  "adapter": {
+    "summary": "填写这次实战真正走通的适配路线",
+    "scope": "仅适用于填写的游戏、版本、架构和目标文件 SHA-256",
+    "trigger": "填写后续使用前必须匹配的文件和运行时条件",
+    "route": [
+      {
+        "stage": "decoder",
+        "observation": "填写实际观察",
+        "change": "填写实际改动"
+      }
+    ],
+    "reuse_conditions": [
+      "目标文件 SHA-256 与记录匹配",
+      "文本路径、长度单位和字体路径经过复核"
+    ],
+    "manual_steps": [
+      "填写后续复用前的第一步检查"
+    ]
+  },
+  "validation": [
+    {
+      "case": "dialogue",
+      "status": "passed",
+      "evidence": "填写游戏回归证据文件路径"
+    },
+    {
+      "case": "save_load",
+      "status": "passed",
+      "evidence": "填写游戏回归证据文件路径"
+    }
+  ],
+  "limitations": [
+    "填写不能推广的版本、文件或功能边界"
+  ],
+  "failure_boundaries": [],
+  "evidence": [
+    {
+      "kind": "runtime-trace",
+      "path": "填写运行时调用轨迹文件路径"
+    },
+    {
+      "kind": "game-regression",
+      "path": "填写游戏回归报告文件路径"
+    }
+  ],
+  "sources": [],
+  "notes": ""
+}

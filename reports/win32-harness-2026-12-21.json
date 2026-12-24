@@ -1,0 +1,13 @@
+{
+  "status": "pass",
+  "host_test": "Windows API via Python ctypes",
+  "cases": {
+    "cp932_bytes": "82a982c88abf8e9a",
+    "cp936_bytes": "bcf2cce5d6d0cec4",
+    "utf8_bytes": "e697a5e69cace8aa9eefbc8fe4b8ade69687",
+    "cp932_unrepresentable": true,
+    "invalid_utf8_rejected": true,
+    "gdi_widths": [96, 96, 144]
+  },
+  "scope": "Windows API and Microsoft YaHei measurement only, not a third-party game compatibility result"
+}

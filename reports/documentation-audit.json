@@ -1,0 +1,740 @@
+{
+  "format": "documentation-audit-v1",
+  "generated_at": "2026-12-24T20:12:19Z",
+  "page_count": 71,
+  "issue_count": 0,
+  "groups": [
+    {
+      "name": "runtime-cases",
+      "layer": "运行时案例",
+      "page_count": 29,
+      "pages": [
+        {
+          "file": "references/runtime-cases/acpx-font-only.md",
+          "layer": "运行时案例",
+          "title": "ACPX 字体 charset 案例",
+          "has_scope": true,
+          "has_runtime_observation": true,
+          "has_input_boundary": true,
+          "has_source_trace": true,
+          "issues": []
+        },
+        {
+          "file": "references/runtime-cases/advhd-v1-v2.md",
+          "layer": "运行时案例",
+          "title": "AdvHD v1/v2 中文化运行时补丁源码",
+          "has_scope": true,
+          "has_runtime_observation": true,
+          "has_input_boundary": true,
+          "has_source_trace": true,
+          "issues": []
+        },
+        {
+          "file": "references/runtime-cases/advplayer-utf8-marker.md",
+          "layer": "运行时案例",
+          "title": "ADVPlayer 游戏补丁的 `^8` UTF-8 字符串通道",
+          "has_scope": true,
+          "has_runtime_observation": true,
+          "has_input_boundary": true,
+          "has_source_trace": true,
+          "issues": []
+        },
+        {
+          "file": "references/runtime-cases/azsystem-lamune.md",
+          "layer": "运行时案例",
+          "title": "AZ System Lamune v1.0 运行时字节边界 patch",
+          "has_scope": true,
+          "has_runtime_observation": true,
+          "has_input_boundary": true,
+          "has_source_trace": true,
+          "issues": []
+        },
+        {
+          "file": "references/runtime-cases/bgi-game-patch.md",
+          "layer": "运行时案例",
+          "title": "BGI 单游戏运行时补丁案例",
+          "has_scope": true,
+          "has_runtime_observation": true,
+          "has_input_boundary": true,
+          "has_source_trace": true,
+          "issues": []
+        },
+        {
+          "file": "references/runtime-cases/catsystem2-cp936.md",
+          "layer": "运行时案例",
+          "title": "CatSystem2 CP936 转换 hook 案例",
+          "has_scope": true,
+          "has_runtime_observation": true,
+          "has_input_boundary": true,
+          "has_source_trace": true,
+          "issues": []
+        },
+        {
+          "file": "references/runtime-cases/criware-iwaihime-font.md",
+          "layer": "运行时案例",
+          "title": "祝姫 Steam v1.0.2 字体与 glyph API patch",
+          "has_scope": true,
+          "has_runtime_observation": true,
+          "has_input_boundary": true,
+          "has_source_trace": true,
+          "issues": []
+        },
+        {
+          "file": "references/runtime-cases/dxlib-gbk-to-utf16.md",
+          "layer": "运行时案例",
+          "title": "DxLib 游戏补丁中的 CP936 到 UTF-16 转换",
+          "has_scope": true,
+          "has_runtime_observation": true,
+          "has_input_boundary": true,
+          "has_source_trace": true,
+          "issues": []
+        },
+        {
+          "file": "references/runtime-cases/entisgls-decrypt-font.md",
+          "layer": "运行时案例",
+          "title": "Entis GLS 解密后配置注入与 glyph hook",
+          "has_scope": true,
+          "has_runtime_observation": true,
+          "has_input_boundary": true,
+          "has_source_trace": true,
+          "issues": []
+        },
+        {
+          "file": "references/runtime-cases/exhibit-runtime-patch.md",
+          "layer": "运行时案例",
+          "title": "ExHIBIT 单游戏运行时补丁源码",
+          "has_scope": true,
+          "has_runtime_observation": true,
+          "has_input_boundary": true,
+          "has_source_trace": true,
+          "issues": []
+        },
+        {
+          "file": "references/runtime-cases/favorite-offset-table.md",
+          "layer": "运行时案例",
+          "title": "Favorite 脚本偏移表运行时替换案例",
+          "has_scope": true,
+          "has_runtime_observation": true,
+          "has_input_boundary": true,
+          "has_source_trace": true,
+          "issues": []
+        },
+        {
+          "file": "references/runtime-cases/g1win-cp936.md",
+          "layer": "运行时案例",
+          "title": "G1WIN 单游戏 CP936 补丁",
+          "has_scope": true,
+          "has_runtime_observation": true,
+          "has_input_boundary": true,
+          "has_source_trace": true,
+          "issues": []
+        },
+        {
+          "file": "references/runtime-cases/hibiki-utf8.md",
+          "layer": "运行时案例",
+          "title": "Hibiki/Yane 单游戏 UTF-8 转换 hook",
+          "has_scope": true,
+          "has_runtime_observation": true,
+          "has_input_boundary": true,
+          "has_source_trace": true,
+          "issues": []
+        },
+        {
+          "file": "references/runtime-cases/kirikiri-sdhime-cp936.md",
+          "layer": "运行时案例",
+          "title": "KiriKiri 单游戏 SDHime CP936 patch",
+          "has_scope": true,
+          "has_runtime_observation": true,
+          "has_input_boundary": true,
+          "has_source_trace": true,
+          "issues": []
+        },
+        {
+          "file": "references/runtime-cases/kirikiriz-hxv4-stream-font.md",
+          "layer": "运行时案例",
+          "title": "KiriKiri Z HXv4 流重定向与字体 hook",
+          "has_scope": true,
+          "has_runtime_observation": true,
+          "has_input_boundary": true,
+          "has_source_trace": true,
+          "issues": []
+        },
+        {
+          "file": "references/runtime-cases/livemaker-aikimi.md",
+          "layer": "运行时案例",
+          "title": "LiveMaker aikimi.exe 程序补丁源码",
+          "has_scope": true,
+          "has_runtime_observation": true,
+          "has_input_boundary": true,
+          "has_source_trace": true,
+          "issues": []
+        },
+        {
+          "file": "references/runtime-cases/majiro-aisuruzuma.md",
+          "layer": "运行时案例",
+          "title": "Majiro《愛する妻、真理子が隣室で抱かれるまで》字体与窄字节修补",
+          "has_scope": true,
+          "has_runtime_observation": true,
+          "has_input_boundary": true,
+          "has_source_trace": true,
+          "issues": []
+        },
+        {
+          "file": "references/runtime-cases/majiro-codepage-table.md",
+          "layer": "运行时案例",
+          "title": "Majiro GBK 字符分类表与指令补丁",
+          "has_scope": true,
+          "has_runtime_observation": true,
+          "has_input_boundary": true,
+          "has_source_trace": true,
+          "issues": []
+        },
+        {
+          "file": "references/runtime-cases/majiro-winterpolaris.md",
+          "layer": "运行时案例",
+          "title": "Majiro Winter Polaris 动态替换实验源码",
+          "has_scope": true,
+          "has_runtime_observation": true,
+          "has_input_boundary": true,
+          "has_source_trace": true,
+          "issues": []
+        },
+        {
+          "file": "references/runtime-cases/malie-wide-vm-strings.md",
+          "layer": "运行时案例",
+          "title": "Malie VM 宽字符串台词替换",
+          "has_scope": true,
+          "has_runtime_observation": true,
+          "has_input_boundary": true,
+          "has_source_trace": true,
+          "issues": []
+        },
+        {
+          "file": "references/runtime-cases/nscripter-cp936.md",
+          "layer": "运行时案例",
+          "title": "NScripter 社区 CP936 默认代码页补丁",
+          "has_scope": true,
+          "has_runtime_observation": true,
+          "has_input_boundary": true,
+          "has_source_trace": true,
+          "issues": []
+        },
+        {
+          "file": "references/runtime-cases/qlie-font-and-codepage.md",
+          "layer": "运行时案例",
+          "title": "QLIE 字体 hook 与未接入的 UTF-8 码页路径",
+          "has_scope": true,
+          "has_runtime_observation": true,
+          "has_input_boundary": true,
+          "has_source_trace": true,
+          "issues": []
+        },
+        {
+          "file": "references/runtime-cases/rugp-glyph-index-hook.md",
+          "layer": "运行时案例",
+          "title": "rUGP 字形索引映射 hook",
+          "has_scope": true,
+          "has_runtime_observation": true,
+          "has_input_boundary": true,
+          "has_source_trace": true,
+          "issues": []
+        },
+        {
+          "file": "references/runtime-cases/shiina-rio-nukitashi2.md",
+          "layer": "运行时案例",
+          "title": "ShiinaRio v2.50《拔作岛2》运行时 GBK 个案",
+          "has_scope": true,
+          "has_runtime_observation": true,
+          "has_input_boundary": true,
+          "has_source_trace": true,
+          "issues": []
+        },
+        {
+          "file": "references/runtime-cases/silky-gsiwin-akeiro.md",
+          "layer": "运行时案例",
+          "title": "Silky's / GSIWin《あけいろ怪奇譚》运行时补丁源码",
+          "has_scope": true,
+          "has_runtime_observation": true,
+          "has_input_boundary": true,
+          "has_source_trace": true,
+          "issues": []
+        },
+        {
+          "file": "references/runtime-cases/softpal-pal-font-and-boundary.md",
+          "layer": "运行时案例",
+          "title": "Softpal PAL 字体与字符边界个案",
+          "has_scope": true,
+          "has_runtime_observation": true,
+          "has_input_boundary": true,
+          "has_source_trace": true,
+          "issues": []
+        },
+        {
+          "file": "references/runtime-cases/systemc-font-and-title.md",
+          "layer": "运行时案例",
+          "title": "SystemC hook 中 GBK 观察与活动字体路径",
+          "has_scope": true,
+          "has_runtime_observation": true,
+          "has_input_boundary": true,
+          "has_source_trace": true,
+          "issues": []
+        },
+        {
+          "file": "references/runtime-cases/systemnnn-image-overlay.md",
+          "layer": "运行时案例",
+          "title": "SystemNNN 图片覆盖 hook",
+          "has_scope": true,
+          "has_runtime_observation": true,
+          "has_input_boundary": true,
+          "has_source_trace": true,
+          "issues": []
+        },
+        {
+          "file": "references/runtime-cases/yuris-table-and-font.md",
+          "layer": "运行时案例",
+          "title": "YU-RIS 内嵌 SJIS 表与字体 hook",
+          "has_scope": true,
+          "has_runtime_observation": true,
+          "has_input_boundary": true,
+          "has_source_trace": true,
+          "issues": []
+        }
+      ]
+    },
+    {
+      "name": "implementation-notes",
+      "layer": "公开实现与工具路线",
+      "page_count": 24,
+      "pages": [
+        {
+          "file": "references/implementation-notes/ai5-ai6-silky-yane-musica.md",
+          "layer": "公开实现与工具路线",
+          "title": "AI5WIN、AI6WIN、Silky Engine、YaneSDK 与 Musica",
+          "has_scope": true,
+          "has_runtime_observation": true,
+          "has_input_boundary": true,
+          "has_source_trace": true,
+          "issues": []
+        },
+        {
+          "file": "references/implementation-notes/bruns-runtime.md",
+          "layer": "公开实现与工具路线",
+          "title": "Bruns / Belisama 资源与 GDI 文本调查路线",
+          "has_scope": true,
+          "has_runtime_observation": true,
+          "has_input_boundary": true,
+          "has_source_trace": true,
+          "issues": []
+        },
+        {
+          "file": "references/implementation-notes/catsystem2-utf8-transplant.md",
+          "layer": "公开实现与工具路线",
+          "title": "CatSystem2 的 UTF-8 运行时移植案例",
+          "has_scope": true,
+          "has_runtime_observation": true,
+          "has_input_boundary": true,
+          "has_source_trace": true,
+          "issues": []
+        },
+        {
+          "file": "references/implementation-notes/cmvs-reimplementation.md",
+          "layer": "公开实现与工具路线",
+          "title": "CMVS／CVNS 的公开重实现线索",
+          "has_scope": true,
+          "has_runtime_observation": true,
+          "has_input_boundary": true,
+          "has_source_trace": true,
+          "issues": []
+        },
+        {
+          "file": "references/implementation-notes/codex-rscript-liar-soft.md",
+          "layer": "公开实现与工具路线",
+          "title": "codeX RScript / Liar-soft 工具链路线",
+          "has_scope": true,
+          "has_runtime_observation": true,
+          "has_input_boundary": true,
+          "has_source_trace": true,
+          "issues": []
+        },
+        {
+          "file": "references/implementation-notes/ethornell-reimplementation.md",
+          "layer": "公开实现与工具路线",
+          "title": "BGI 与 Ethornell 的公开重实现线索",
+          "has_scope": true,
+          "has_runtime_observation": true,
+          "has_input_boundary": true,
+          "has_source_trace": true,
+          "issues": []
+        },
+        {
+          "file": "references/implementation-notes/kirikiriz.md",
+          "layer": "公开实现与工具路线",
+          "title": "KiriKiri Z",
+          "has_scope": true,
+          "has_runtime_observation": true,
+          "has_input_boundary": true,
+          "has_source_trace": true,
+          "issues": []
+        },
+        {
+          "file": "references/implementation-notes/legacy-engine-routing.md",
+          "layer": "公开实现与工具路线",
+          "title": "传统与专用引擎调查路由",
+          "has_scope": true,
+          "has_runtime_observation": true,
+          "has_input_boundary": true,
+          "has_source_trace": true,
+          "issues": []
+        },
+        {
+          "file": "references/implementation-notes/livemaker-cp932-jis-font.md",
+          "layer": "公开实现与工具路线",
+          "title": "LiveMaker 旧版 CP932 剧本与 JIS 字形替换",
+          "has_scope": true,
+          "has_runtime_observation": true,
+          "has_input_boundary": true,
+          "has_source_trace": true,
+          "issues": []
+        },
+        {
+          "file": "references/implementation-notes/majiro-runtime.md",
+          "layer": "公开实现与工具路线",
+          "title": "Majiro 运行时文字与动态替换路线",
+          "has_scope": true,
+          "has_runtime_observation": true,
+          "has_input_boundary": true,
+          "has_source_trace": true,
+          "issues": []
+        },
+        {
+          "file": "references/implementation-notes/nexas-reimplementation.md",
+          "layer": "公开实现与工具路线",
+          "title": "NeXAS 与 OpenNeXAS",
+          "has_scope": true,
+          "has_runtime_observation": true,
+          "has_input_boundary": true,
+          "has_source_trace": true,
+          "issues": []
+        },
+        {
+          "file": "references/implementation-notes/nscripter2.md",
+          "layer": "公开实现与工具路线",
+          "title": "NScripter2 公开实现的运行时参照",
+          "has_scope": true,
+          "has_runtime_observation": true,
+          "has_input_boundary": true,
+          "has_source_trace": true,
+          "issues": []
+        },
+        {
+          "file": "references/implementation-notes/onscripter-en.md",
+          "layer": "公开实现与工具路线",
+          "title": "ONScripter-EN 与 NScripter 格式兼容",
+          "has_scope": true,
+          "has_runtime_observation": true,
+          "has_input_boundary": true,
+          "has_source_trace": true,
+          "issues": []
+        },
+        {
+          "file": "references/implementation-notes/openhsp.md",
+          "layer": "公开实现与工具路线",
+          "title": "Hot Soup Processor 与 OpenHSP",
+          "has_scope": true,
+          "has_runtime_observation": true,
+          "has_input_boundary": true,
+          "has_source_trace": true,
+          "issues": []
+        },
+        {
+          "file": "references/implementation-notes/reallive.md",
+          "layer": "公开实现与工具路线",
+          "title": "RealLive 与 rlvm",
+          "has_scope": true,
+          "has_runtime_observation": true,
+          "has_input_boundary": true,
+          "has_source_trace": true,
+          "issues": []
+        },
+        {
+          "file": "references/implementation-notes/shiina-rio-runtime.md",
+          "layer": "公开实现与工具路线",
+          "title": "ShiinaRio 运行时文本路线",
+          "has_scope": true,
+          "has_runtime_observation": true,
+          "has_input_boundary": true,
+          "has_source_trace": true,
+          "issues": []
+        },
+        {
+          "file": "references/implementation-notes/siglus-reimplementation.md",
+          "layer": "公开实现与工具路线",
+          "title": "SiglusEngine 的公开重实现线索",
+          "has_scope": true,
+          "has_runtime_observation": true,
+          "has_input_boundary": true,
+          "has_source_trace": true,
+          "issues": []
+        },
+        {
+          "file": "references/implementation-notes/silky-gsiwin-runtime.md",
+          "layer": "公开实现与工具路线",
+          "title": "Silky's / GSIWin 运行时文本路线",
+          "has_scope": true,
+          "has_runtime_observation": true,
+          "has_input_boundary": true,
+          "has_source_trace": true,
+          "issues": []
+        },
+        {
+          "file": "references/implementation-notes/softpal-runtime.md",
+          "layer": "公开实现与工具路线",
+          "title": "Softpal PAL 运行时文字与字形路线",
+          "has_scope": true,
+          "has_runtime_observation": true,
+          "has_input_boundary": true,
+          "has_source_trace": true,
+          "issues": []
+        },
+        {
+          "file": "references/implementation-notes/systemnnn-tools.md",
+          "layer": "公开实现与工具路线",
+          "title": "System-NNN 与 DDSystem 工具链路线",
+          "has_scope": true,
+          "has_runtime_observation": true,
+          "has_input_boundary": true,
+          "has_source_trace": true,
+          "issues": []
+        },
+        {
+          "file": "references/implementation-notes/vntools-multi-engine.md",
+          "layer": "公开实现与工具路线",
+          "title": "VNTools 多引擎脚本与资源路线",
+          "has_scope": true,
+          "has_runtime_observation": true,
+          "has_input_boundary": true,
+          "has_source_trace": true,
+          "issues": []
+        },
+        {
+          "file": "references/implementation-notes/vntranslationtools-matrix.md",
+          "layer": "公开实现与工具路线",
+          "title": "VNTranslationTools 多引擎格式矩阵",
+          "has_scope": true,
+          "has_runtime_observation": true,
+          "has_input_boundary": true,
+          "has_source_trace": true,
+          "issues": []
+        },
+        {
+          "file": "references/implementation-notes/xsystem4.md",
+          "layer": "公开实现与工具路线",
+          "title": "AliceSoft 与 XSystem4",
+          "has_scope": true,
+          "has_runtime_observation": true,
+          "has_input_boundary": true,
+          "has_source_trace": true,
+          "issues": []
+        },
+        {
+          "file": "references/implementation-notes/yuris-kernel.md",
+          "layer": "公开实现与工具路线",
+          "title": "YU-RIS 与 yuris-kernel",
+          "has_scope": true,
+          "has_runtime_observation": true,
+          "has_input_boundary": true,
+          "has_source_trace": true,
+          "issues": []
+        }
+      ]
+    },
+    {
+      "name": "supplemental-routes",
+      "layer": "项目型运行时路线",
+      "page_count": 18,
+      "pages": [
+        {
+          "file": "references/engine-routes/supplemental/artemis.md",
+          "layer": "项目型运行时路线",
+          "title": "Artemis Engine",
+          "has_scope": true,
+          "has_runtime_observation": true,
+          "has_input_boundary": true,
+          "has_source_trace": true,
+          "issues": []
+        },
+        {
+          "file": "references/engine-routes/supplemental/electron-webview.md",
+          "layer": "项目型运行时路线",
+          "title": "Electron、NW.js 与 WebView",
+          "has_scope": true,
+          "has_runtime_observation": true,
+          "has_input_boundary": true,
+          "has_source_trace": true,
+          "issues": []
+        },
+        {
+          "file": "references/engine-routes/supplemental/entis-gls.md",
+          "layer": "项目型运行时路线",
+          "title": "Entis GLS / Cotopha",
+          "has_scope": true,
+          "has_runtime_observation": true,
+          "has_input_boundary": true,
+          "has_source_trace": true,
+          "issues": []
+        },
+        {
+          "file": "references/engine-routes/supplemental/godot.md",
+          "layer": "项目型运行时路线",
+          "title": "Godot",
+          "has_scope": true,
+          "has_runtime_observation": true,
+          "has_input_boundary": true,
+          "has_source_trace": true,
+          "issues": []
+        },
+        {
+          "file": "references/engine-routes/supplemental/mages.md",
+          "layer": "项目型运行时路线",
+          "title": "MAGES / 5pb",
+          "has_scope": true,
+          "has_runtime_observation": true,
+          "has_input_boundary": true,
+          "has_source_trace": true,
+          "issues": []
+        },
+        {
+          "file": "references/engine-routes/supplemental/native-win32.md",
+          "layer": "项目型运行时路线",
+          "title": "原生 Win32 自定义引擎",
+          "has_scope": true,
+          "has_runtime_observation": true,
+          "has_input_boundary": true,
+          "has_source_trace": true,
+          "issues": []
+        },
+        {
+          "file": "references/engine-routes/supplemental/qlie.md",
+          "layer": "项目型运行时路线",
+          "title": "QLIE",
+          "has_scope": true,
+          "has_runtime_observation": true,
+          "has_input_boundary": true,
+          "has_source_trace": true,
+          "issues": []
+        },
+        {
+          "file": "references/engine-routes/supplemental/renpy.md",
+          "layer": "项目型运行时路线",
+          "title": "Ren'Py",
+          "has_scope": true,
+          "has_runtime_observation": true,
+          "has_input_boundary": true,
+          "has_source_trace": true,
+          "issues": []
+        },
+        {
+          "file": "references/engine-routes/supplemental/rpg-maker-2000-2003.md",
+          "layer": "项目型运行时路线",
+          "title": "RPG Maker 2000 与 2003",
+          "has_scope": true,
+          "has_runtime_observation": true,
+          "has_input_boundary": true,
+          "has_source_trace": true,
+          "issues": []
+        },
+        {
+          "file": "references/engine-routes/supplemental/rpg-maker-mv-mz.md",
+          "layer": "项目型运行时路线",
+          "title": "RPG Maker MV 与 MZ",
+          "has_scope": true,
+          "has_runtime_observation": true,
+          "has_input_boundary": true,
+          "has_source_trace": true,
+          "issues": []
+        },
+        {
+          "file": "references/engine-routes/supplemental/rpg-maker-xp-vx-ace.md",
+          "layer": "项目型运行时路线",
+          "title": "RPG Maker XP、VX 与 VX Ace",
+          "has_scope": true,
+          "has_runtime_observation": true,
+          "has_input_boundary": true,
+          "has_source_trace": true,
+          "issues": []
+        },
+        {
+          "file": "references/engine-routes/supplemental/rugp.md",
+          "layer": "项目型运行时路线",
+          "title": "rUGP",
+          "has_scope": true,
+          "has_runtime_observation": true,
+          "has_input_boundary": true,
+          "has_source_trace": true,
+          "issues": []
+        },
+        {
+          "file": "references/engine-routes/supplemental/tyranoscript.md",
+          "layer": "项目型运行时路线",
+          "title": "TyranoScript 与 TyranoBuilder",
+          "has_scope": true,
+          "has_runtime_observation": true,
+          "has_input_boundary": true,
+          "has_source_trace": true,
+          "issues": []
+        },
+        {
+          "file": "references/engine-routes/supplemental/unity-runtime-diagnostics.md",
+          "layer": "项目型运行时路线",
+          "title": "Unity Mono 与 IL2CPP 运行时诊断",
+          "has_scope": true,
+          "has_runtime_observation": true,
+          "has_input_boundary": true,
+          "has_source_trace": true,
+          "issues": []
+        },
+        {
+          "file": "references/engine-routes/supplemental/unity.md",
+          "layer": "项目型运行时路线",
+          "title": "Unity",
+          "has_scope": true,
+          "has_runtime_observation": true,
+          "has_input_boundary": true,
+          "has_source_trace": true,
+          "issues": []
+        },
+        {
+          "file": "references/engine-routes/supplemental/unreal-engine.md",
+          "layer": "项目型运行时路线",
+          "title": "Unreal Engine",
+          "has_scope": true,
+          "has_runtime_observation": true,
+          "has_input_boundary": true,
+          "has_source_trace": true,
+          "issues": []
+        },
+        {
+          "file": "references/engine-routes/supplemental/vntools-fvp-yeti.md",
+          "layer": "项目型运行时路线",
+          "title": "VNTools 传统脚本路线",
+          "has_scope": true,
+          "has_runtime_observation": true,
+          "has_input_boundary": true,
+          "has_source_trace": true,
+          "issues": []
+        },
+        {
+          "file": "references/engine-routes/supplemental/wolf-rpg-editor.md",
+          "layer": "项目型运行时路线",
+          "title": "Wolf RPG Editor",
+          "has_scope": true,
+          "has_runtime_observation": true,
+          "has_input_boundary": true,
+          "has_source_trace": true,
+          "issues": []
+        }
+      ]
+    }
+  ],
+  "issues": []
+}

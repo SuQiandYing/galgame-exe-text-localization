@@ -1,0 +1,129 @@
+{
+  "cases": [
+    {
+      "brand_name": "BGI",
+      "page": "runtime-cases/bgi-game-patch.md",
+      "scope": "One game-specific runtime patch source. This is not a BGI-wide patch or an independently tested commercial EXE."
+    },
+    {
+      "brand_name": "ExHIBIT",
+      "page": "runtime-cases/exhibit-runtime-patch.md",
+      "scope": "Two separate ExHIBIT-targeted patch sources with different active paths and no independent commercial EXE test."
+    },
+    {
+      "brand_name": "Entis GLS",
+      "page": "runtime-cases/entisgls-decrypt-font.md",
+      "scope": "One Entis GLS game patch with post-decrypt XML injection and a glyph mapping hook."
+    },
+    {
+      "brand_name": "FFA System",
+      "page": "runtime-cases/g1win-cp936.md",
+      "scope": "One G1WIN game patch found under an FFA System source directory. Fixed target and unverified outside that build."
+    },
+    {
+      "brand_name": "CatSystem2",
+      "page": "runtime-cases/catsystem2-cp936.md",
+      "scope": "Old community patch source. Its active code-page hook is CP932 to CP936, not UTF-8."
+    },
+    {
+      "brand_name": "DxLib",
+      "page": "runtime-cases/dxlib-gbk-to-utf16.md",
+      "scope": "One game patch with active internal CP936-to-UTF-16 conversion and a custom table."
+    },
+    {
+      "brand_name": "AZ System",
+      "page": "runtime-cases/azsystem-lamune.md",
+      "scope": "One Lamune v1.0 target patch, not an AZ System-wide build recipe."
+    },
+    {
+      "brand_name": "CRI",
+      "page": "runtime-cases/criware-iwaihime-font.md",
+      "scope": "One Iwaihime Steam font/file hook source. This is not a code-page conversion patch."
+    },
+    {
+      "brand_name": "Favorite",
+      "page": "runtime-cases/favorite-offset-table.md",
+      "scope": "Community script-interpreter pointer replacement source for a fixed game build."
+    },
+    {
+      "brand_name": "KiriKiri",
+      "page": "runtime-cases/kirikiri-sdhime-cp936.md",
+      "scope": "A single SDHime game patch source. This is separate from the upstream KiriKiri Z runtime."
+    },
+    {
+      "brand_name": "KiriKiri",
+      "page": "runtime-cases/kirikiriz-hxv4-stream-font.md",
+      "scope": "One KiriKiri Z HXv4 stream/font patch. It does not demonstrate a general text decoder change."
+    },
+    {
+      "brand_name": "LiveMaker",
+      "page": "runtime-cases/livemaker-aikimi.md",
+      "scope": "One aikimi.exe community patch source with several explicitly unresolved file redirection attempts."
+    },
+    {
+      "brand_name": "Malie",
+      "page": "runtime-cases/malie-wide-vm-strings.md",
+      "scope": "One game-specific hook replacing VM wide strings and preserving selected control tokens."
+    },
+    {
+      "brand_name": "Majiro",
+      "page": "runtime-cases/majiro-codepage-table.md",
+      "scope": "A version-specific GBK table and instruction patch source."
+    },
+    {
+      "brand_name": "Majiro",
+      "page": "runtime-cases/majiro-winterpolaris.md",
+      "scope": "A Winter Polaris dynamic replacement experiment whose source has a translation-buffer wiring gap."
+    },
+    {
+      "brand_name": "Majiro",
+      "page": "runtime-cases/majiro-aisuruzuma.md",
+      "scope": "One fixed Majiro title patch with CP932-to-W registry/message wrappers, selected CP936 literal patches, and font changes. It does not show a general script decoder conversion."
+    },
+    {
+      "brand_name": "NScripter",
+      "page": "runtime-cases/nscripter-cp936.md",
+      "scope": "One NScripter-related community API hook source. Explicit nonzero codepage calls remain unchanged."
+    },
+    {
+      "brand_name": "QLIE",
+      "page": "runtime-cases/qlie-font-and-codepage.md",
+      "scope": "Active font hooks with a commented-out and defective UTF-8 code-page hook attempt."
+    },
+    {
+      "brand_name": "System-NNN",
+      "page": "runtime-cases/systemnnn-image-overlay.md",
+      "scope": "Runtime PNG image overlay case. The inspected code is not a dialogue code-page patch."
+    },
+    {
+      "brand_name": "Softpal",
+      "page": "runtime-cases/softpal-pal-font-and-boundary.md",
+      "scope": "Two title-specific PAL/Softpal cases. They cover in-place script text replacement, a font charset and glyph path, and one reported character-boundary patch whose exact bytes and semantics remain unverified."
+    },
+    {
+      "brand_name": "Shiina Rio",
+      "page": "runtime-cases/shiina-rio-nukitashi2.md",
+      "scope": "One author-reported ShiinaRio v2.50 GBK patch case with main-EXE and start.scn byte-boundary edits, punctuation and Ruby branch fixes. No local commercial EXE or independent reproduction is available."
+    },
+    {
+      "brand_name": "Silky's",
+      "page": "runtime-cases/silky-gsiwin-akeiro.md",
+      "scope": "One GSIWin/Akeiro patch source with active DBCS, script, font, CP936 literal and archive-routing patches. It is not evidence for all Silky's releases."
+    },
+    {
+      "brand_name": "YU-RIS",
+      "page": "runtime-cases/yuris-table-and-font.md",
+      "scope": "Community table-and-font patch source. The searched table consumer is not proven across releases."
+    },
+    {
+      "brand_name": "rUGP",
+      "page": "runtime-cases/rugp-glyph-index-hook.md",
+      "scope": "Font charset and glyph-index mapping hooks. No general script decoder change is demonstrated."
+    },
+    {
+      "brand_name": "YaneSDK",
+      "page": "runtime-cases/hibiki-utf8.md",
+      "scope": "One Hibiki/Yane game patch source, not a YaneSDK-wide code-page patch."
+    }
+  ]
+}

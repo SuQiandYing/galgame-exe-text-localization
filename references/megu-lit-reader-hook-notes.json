@@ -1,0 +1,357 @@
+{
+  "repository": "ilynthn/MeguLit",
+  "commit": "24523580a76f225ae1be14a30c8a8346650efc7c",
+  "scope": "third-party text-reader and text-hook observations only; not source code or patch evidence for a commercial original EXE",
+  "license_note": "The cited repository is GPL-3.0-or-later. This project quotes only short factual observations and links to source files.",
+  "profiles": {
+    "KiriKiri": {
+      "aliases": ["KiriKiri"],
+      "profile": "core/profiles/engines/kirikiri.cjs",
+      "service": "services/original-engines/krkr-lang.cjs",
+      "facts": [
+        "The profile treats XP3 as the language-file layer and keeps script semantics enabled.",
+        "The multilingual reader identifies data_jp, data_zh and data_en style XP3 sets and pairs scene blocks by a scenario label. It splits [l] continuations and [r] rows while preserving [cm] clear markers.",
+        "A separate KiriKiri Z source note in this project documents UTF-16 BOM, UTF-8 and Shift_JIS text-stream branches. The reader profile does not prove that every commercial KiriKiri build uses the same branch."
+      ],
+      "checks": [
+        "Inspect the actual XP3 entries and BOM before choosing UTF-8 or CP932. Follow a .ks message through TJS/KAG tags, the Unicode string object, layout and the draw call.",
+        "Test the Japanese and Chinese language archive together if the title ships language layers. Compare block labels and line counts before pairing translations.",
+        "Trace history, choices and ruby separately. A script that decodes correctly can still fail in a custom glyph cache or font fallback path."
+      ],
+      "source_urls": [
+        "https://github.com/ilynthn/MeguLit/blob/24523580a76f225ae1be14a30c8a8346650efc7c/core/profiles/engines/kirikiri.cjs",
+        "https://github.com/ilynthn/MeguLit/blob/24523580a76f225ae1be14a30c8a8346650efc7c/services/original-engines/krkr-lang.cjs"
+      ]
+    },
+    "NScripter": {
+      "aliases": ["NScripter", "NScripter2", "ONScripter"],
+      "profile": "core/profiles/engines/nscripter.cjs",
+      "service": "services/original-engines/nscripter.cjs",
+      "facts": [
+        "The reader searches numbered .txt/.utf files, ONS2 script.file/default.file layers and then pscript.dat or nscript.dat. nscript.dat is handled as an XOR-encoded script candidate.",
+        "The reader comments distinguish Shift-JIS or GBK script decoding from ONS2 UTF-8. A valid UTF-8 file is not evidence that the original engine accepts GBK on every text path.",
+        "Text is separated at @ click waits and backslash page ends. Inline wait, sound and color commands are syntax, so a byte-level translation must preserve their boundaries."
+      ],
+      "checks": [
+        "Identify whether the target uses classic labels and nscript.dat, ONS2 script.file, 0.utf files or Ponscripter pscript.dat. Record the magic and active file precedence.",
+        "Decode only after the command lexer has been located. Verify the character iterator used by fast text, history, choices and ruby, then compare its byte step with CP932, GBK and UTF-8 samples.",
+        "Measure the same line in normal display and history. ONScripter-style pixel width logic can have a separate UTF-8 branch."
+      ],
+      "source_urls": [
+        "https://github.com/ilynthn/MeguLit/blob/24523580a76f225ae1be14a30c8a8346650efc7c/core/profiles/engines/nscripter.cjs",
+        "https://github.com/ilynthn/MeguLit/blob/24523580a76f225ae1be14a30c8a8346650efc7c/services/original-engines/nscripter.cjs"
+      ]
+    },
+    "BGI": {
+      "aliases": ["BGI", "Ethornell"],
+      "profile": "core/profiles/engines/bgi.cjs",
+      "service": "services/original-engines/bgi.cjs",
+      "facts": [
+        "The reader identifies PackFile and BURIKO ARC20 archives, then recognizes DSC FORMAT 1.00 compiled Buriko scripts.",
+        "Its source note describes scenario text as Shift-JIS and NUL terminated. That is a reader/reimplementation observation, so the exact commercial EXE must still be traced.",
+        "The profile treats script semantics as important and has separate handling for a native skip stream and a redraw that may contain more than one narration line."
+      ],
+      "checks": [
+        "Locate the DSC decoder and confirm the first successful text buffer before changing bytes. Record whether the title's system strings and scenario strings use one or two code pages.",
+        "Keep NUL terminators, voice/control fields and the compiler's text table offsets intact. A longer translation needs a tested rebuilt table or an internal Unicode object, not an in-place overwrite.",
+        "Exercise normal draw, skip, backlog and redraw. A hook that sees a scenario stream is not evidence that the game uses the same stream for layout and drawing."
+      ],
+      "source_urls": [
+        "https://github.com/ilynthn/MeguLit/blob/24523580a76f225ae1be14a30c8a8346650efc7c/core/profiles/engines/bgi.cjs",
+        "https://github.com/ilynthn/MeguLit/blob/24523580a76f225ae1be14a30c8a8346650efc7c/services/original-engines/bgi.cjs"
+      ]
+    },
+    "CatSystem2": {
+      "aliases": ["CatSystem", "CatSystem2"],
+      "profile": "core/profiles/engines/catsystem2.cjs",
+      "service": "services/original-engines/catsystem2.cjs",
+      "facts": [
+        "The reader describes scene.int as a KIF archive containing CatScene streams. CatScene records use type 0x20 for messages, 0x21 for speaker names and 0x30 for commands.",
+        "Ruby and layout controls such as slash-separated readings, backslash n and page/control tags are part of the text grammar. A translation must preserve these tokens while replacing the display text.",
+        "The public reader profile treats choices as select records and the draw-preserve stream as a complete script string. The separate UTF-8 transplant case documents STRING8, LOGSTRING8, NVSTRING8 and #STRLAYOUT for selected CatSystem2 versions."
+      ],
+      "checks": [
+        "Inspect scene.int and any cnscene-style layer. Pair entries by scene index and record whether the patched layer uses GBK bytes, UTF-8 bytes or a Unicode-capable engine object.",
+        "Trace type 0x20, 0x21 and 0x30 records into the message-window layout. Verify the same decoded string reaches normal dialogue, names, choices and history.",
+        "For a UTF-8 transplant, identify STRING8 family objects and the runtime version before converting FES scripts. Validate fontind, fixedstr, font metrics and binary KCS compatibility together."
+      ],
+      "source_urls": [
+        "https://github.com/ilynthn/MeguLit/blob/24523580a76f225ae1be14a30c8a8346650efc7c/core/profiles/engines/catsystem2.cjs",
+        "https://github.com/ilynthn/MeguLit/blob/24523580a76f225ae1be14a30c8a8346650efc7c/services/original-engines/catsystem2.cjs",
+        "https://github.com/trigger-segfault/TriggersTools.CatSystem2.wiki/blob/35a34b9f43484721a7d662a6889b6d4c5aa01f68/Case-3%3A-Grisaia-no-Kajitsu-UTF8-transplant.md"
+      ]
+    },
+    "CMVS": {
+      "aliases": ["CMVS", "CVNS"],
+      "profile": "core/profiles/engines/cmvs.cjs",
+      "service": "services/original-engines/cmvs.cjs",
+      "facts": [
+        "The reader distinguishes CVNS CPZ1/CPZ2, CMVS CPZ3 and later CPZ5/6/7 archive generations, then parses PS2A script sections in .ps2 or .ps3 files.",
+        "The script text section is a pool of C strings. Code pushes string offsets, so changing a line length requires rebuilding the pool and every referring offset or moving the conversion into the runtime string boundary.",
+        "The profile has separate measured layout checks for history and choices. The repository's Rust reimplementation exposes Shift-JIS, GBK and UTF-8 codecs, but that setting is not an original EXE option."
+      ],
+      "checks": [
+        "Classify CPZ generation and PS2A version before selecting a reader. Confirm the text count, code section and string pool boundaries on the exact title.",
+        "Disassemble the message opcode path and follow its string offset to decode, character iteration, width and draw. Do not patch only the C string pool when the code stores byte offsets.",
+        "Measure normal text, choices and backlog with the game's own canvas and font. Test a mixed line that forces different byte lengths and a line with ruby/control codes."
+      ],
+      "source_urls": [
+        "https://github.com/ilynthn/MeguLit/blob/24523580a76f225ae1be14a30c8a8346650efc7c/core/profiles/engines/cmvs.cjs",
+        "https://github.com/ilynthn/MeguLit/blob/24523580a76f225ae1be14a30c8a8346650efc7c/services/original-engines/cmvs.cjs",
+        "https://github.com/Shizuku-in/cmvs-rs/blob/7887d98425ad15e22f993111d293fbc7a41ab54c/crates/cmvs-font/src/text_codec.rs"
+      ]
+    },
+    "Majiro": {
+      "aliases": ["Majiro"],
+      "profile": "core/profiles/engines/majiro.cjs",
+      "service": "services/original-engines/majiro.cjs",
+      "facts": [
+        "The reader recognizes MajiroArcV1/2/3 archives and MajiroObjV1 or MajiroObjX1 bytecode objects.",
+        "It walks typed u16 opcodes. Text opcode 0x840 fragments continue until procedure or page/wait controls, while non-ASCII ldstr values supply speaker names and choice labels.",
+        "The opcode walk is an important text boundary. A raw scan for a Japanese byte sequence or the opcode value alone can mistake an operand for visible text."
+      ],
+      "checks": [
+        "Identify archive and object versions and recover the exact opcode table before editing. Keep code, operand sizes, string indices and control opcodes structurally valid.",
+        "Trace text fragments, name strings and choice strings through the same decoder. Record whether the runtime holds CP932 bytes, a converted wide string or a custom font index.",
+        "Use measured message, name, choice and backlog rectangles to test width and clipping. A successful opcode parse says nothing about glyph coverage."
+      ],
+      "source_urls": [
+        "https://github.com/ilynthn/MeguLit/blob/24523580a76f225ae1be14a30c8a8346650efc7c/core/profiles/engines/majiro.cjs",
+        "https://github.com/ilynthn/MeguLit/blob/24523580a76f225ae1be14a30c8a8346650efc7c/services/original-engines/majiro.cjs",
+        "https://github.com/AtomCrafty/MajiroTools/tree/6be7f0b754e771e1293c125232b834f2c1886f8e"
+      ]
+    },
+    "Malie": {
+      "aliases": ["Malie"],
+      "profile": "core/profiles/engines/malie.cjs",
+      "service": "services/original-engines/malie.cjs",
+      "facts": [
+        "The reader supports LIB, LIBU and LIBP containers and locates an EXEC stream in exec.dat, exec.bin, an archive entry or an EXEC PE resource.",
+        "The EXEC layout has variables, functions, labels, data and code followed by a message table of offsets and lengths into UTF-16 text. Display codes, voice, ruby and player-name controls are removed only after the message table is parsed.",
+        "The archive reader uses per-title schemes and does not establish a text encoding switch for the original game. The EXEC string table is the runtime evidence to confirm first."
+      ],
+      "checks": [
+        "Find the actual EXEC source and determine whether the text table is UTF-16LE or a different title-specific representation. Check the executable resource path if no loose exec file exists.",
+        "Preserve message offsets, UTF-16 code units, control fields and ruby spans when rebuilding. Do not use CP932 byte length against the UTF-16 message table.",
+        "Test player name insertion, voice cues, ruby, choices, backlog and any font resolver used by the exact title."
+      ],
+      "source_urls": [
+        "https://github.com/ilynthn/MeguLit/blob/24523580a76f225ae1be14a30c8a8346650efc7c/core/profiles/engines/malie.cjs",
+        "https://github.com/ilynthn/MeguLit/blob/24523580a76f225ae1be14a30c8a8346650efc7c/services/original-engines/malie.cjs"
+      ]
+    },
+    "NeXAS": {
+      "aliases": ["NeXAS"],
+      "profile": "core/profiles/engines/nexas.cjs",
+      "service": "services/original-engines/nexas.cjs",
+      "facts": [
+        "The reader identifies PAC archives and compiled .bin scenarios with a code table and string table. Older forms use CP932 C strings, while newer VER forms can carry length-prefixed UTF-8 strings.",
+        "A message is represented by a name push followed by a message push. Display codes include voice, face, wait, page and line break markers, with ruby encoded as a base and reading pair.",
+        "The profile records that some options are drawn after the dialogue line using the dialogue font and can pass through a glyph outline path. Options therefore need their own draw and font test."
+      ],
+      "checks": [
+        "Classify old and VER scenario layouts, then prove the selected string table decoder from the exact bytes. Do not convert a CP932 table because a different PAC contains UTF-8.",
+        "Keep @ codes and their byte or string boundaries while changing the body. Trace normal dialogue, name, choices, ruby and backlog to separate layout callers.",
+        "Capture option rendering and measure it separately. Verify GetGlyphOutline, font fallback or the actual custom glyph path if the game does not use GDI."
+      ],
+      "source_urls": [
+        "https://github.com/ilynthn/MeguLit/blob/24523580a76f225ae1be14a30c8a8346650efc7c/core/profiles/engines/nexas.cjs",
+        "https://github.com/ilynthn/MeguLit/blob/24523580a76f225ae1be14a30c8a8346650efc7c/services/original-engines/nexas.cjs",
+        "https://github.com/kagaminehaku/OpenNeXAS/blob/1bdbb98e4d1225d4bd492bd751f357cb83097ebe/src/OpenNeXAS.Core/include/draw.h"
+      ]
+    },
+    "QLIE": {
+      "aliases": ["QLIE"],
+      "profile": "core/profiles/engines/qlie.cjs",
+      "service": "services/original-engines/qlie.cjs",
+      "facts": [
+        "The reader locates GameData pack versions 1.0 through 3.1 and treats .s files as script candidates.",
+        "QLIE script text is normally Shift-JIS. A BOM or NUL-bearing file can be UTF-16LE. Speaker lines, name/message rows, select rows and [n] breaks are grammar elements rather than ordinary text.",
+        "The public profile enables script semantics, but it does not claim that the commercial EXE can switch between CP932, GBK and UTF-8."
+      ],
+      "checks": [
+        "Read the pack version and script bytes before decoding. Confirm whether the target file is CP932, BOM-marked UTF-16LE or a title-specific variant.",
+        "Parse command lines, speaker markers, selections and breaks before translating. Keep command backslashes, percent signs and control delimiters at their original boundaries.",
+        "Trace the decoded string into layout and font lookup. Exercise choices and backlog because they may use different drawing callers."
+      ],
+      "source_urls": [
+        "https://github.com/ilynthn/MeguLit/blob/24523580a76f225ae1be14a30c8a8346650efc7c/core/profiles/engines/qlie.cjs",
+        "https://github.com/ilynthn/MeguLit/blob/24523580a76f225ae1be14a30c8a8346650efc7c/services/original-engines/qlie.cjs"
+      ]
+    },
+    "RealLive": {
+      "aliases": ["RealLive"],
+      "profile": "core/profiles/engines/reallive.cjs",
+      "service": "services/original-engines/reallive.cjs",
+      "facts": [
+        "The reader uses Seen.txt as an index of scenario offsets and lengths, then decrypts and decompresses scenario bytecode. Text is found as Shift-JIS runs while commands and expressions are ASCII.",
+        "The service documents a Chinese patch that ships its own Seen.txt in GBK and pairs scenarios by number. This is a known data-layer strategy for a RealLive-family implementation, not proof that every original EXE accepts GBK.",
+        "The profile requires measured text and name boxes before hiding or replacing glyph draws, because menu and restore paths can repaint cached images without emitting a text character."
+      ],
+      "checks": [
+        "Identify the Seen.txt compiler version, per-title XOR/key path and exact scenario index. Decode one Japanese line and one candidate Chinese line with explicit code pages.",
+        "Separate ASCII opcodes from Shift-JIS or GBK text runs. Verify selection strings, name rows, voice IDs and history all use the intended decoder.",
+        "Measure the text and name boxes from the actual build before changing draw calls. Test menus, right-click restore, backlog and save/load to catch cached image paths."
+      ],
+      "source_urls": [
+        "https://github.com/ilynthn/MeguLit/blob/24523580a76f225ae1be14a30c8a8346650efc7c/core/profiles/engines/reallive.cjs",
+        "https://github.com/ilynthn/MeguLit/blob/24523580a76f225ae1be14a30c8a8346650efc7c/services/original-engines/reallive.cjs",
+        "https://github.com/eglaysher/rlvm/blob/e38cda7783dc67539ce27901596ed93a2bb5c826/src/utilities/string_utilities.h"
+      ]
+    },
+    "SiglusEngine": {
+      "aliases": ["SiglusEngine"],
+      "profile": "core/profiles/engines/siglus.cjs",
+      "service": "services/original-engines/siglus-pck.cjs",
+      "facts": [
+        "The reader treats Scene*.pck compiled scenes as a structured header, string table and bytecode. When encryption is enabled, it locates the second key from 暗号.dat, the executable or known plaintext.",
+        "Compiled string entries are UTF-16LE after the per-index XOR. Bytecode pairs CD_PUSH 20 with CD_NAME 50 or CD_TEXT 49 to distinguish speakers and messages.",
+        "The original-source reader parses .ss source chunks and associates KOE voice records with message calls. The profile's draw replacement is version-specific and remains disabled until a title enables it."
+      ],
+      "checks": [
+        "Determine whether the target has compiled Scene.pck, OS-section .ss sources, or both. Prove the string table encoding after decryption before editing.",
+        "Preserve CD_PUSH indices, CD_NAME/CD_TEXT roles, control tags and voice IDs. A UTF-16 string table is a different length unit from a UTF-8 translation file.",
+        "Trace the engine's own glyph function and layout rather than assuming a GDI API. Verify choices, names, backlog and dynamic font assets with the exact build."
+      ],
+      "source_urls": [
+        "https://github.com/ilynthn/MeguLit/blob/24523580a76f225ae1be14a30c8a8346650efc7c/core/profiles/engines/siglus.cjs",
+        "https://github.com/ilynthn/MeguLit/blob/24523580a76f225ae1be14a30c8a8346650efc7c/services/original-engines/siglus-pck.cjs",
+        "https://github.com/xmoezzz/siglus_rs/blob/2f35771964d44332365dcea6df308482cc07e3b0/crates/avg32/src/nls.rs"
+      ]
+    },
+    "YU-RIS": {
+      "aliases": ["YU-RIS"],
+      "profile": "core/profiles/engines/yuris.cjs",
+      "service": "services/original-engines/yuris.cjs",
+      "facts": [
+        "The reader locates YPF archives and YSTB scene binaries under ysbin. Each scene has instruction, argument, resource-string and line-number segments protected by a shared four-byte key.",
+        "The WORD instruction carries the visible line. A known Chinese patch route keeps Shift-JIS-looking script codes and uses a 65536-entry table plus a replacement font to map code points to Chinese glyphs.",
+        "The profile also supports version-specific loose files and runtime translation layers. Its documentation explicitly separates those layers from executable or DLL injection."
+      ],
+      "checks": [
+        "Identify YU-RIS version and YPF overlay load order before reading the YSTB. Confirm the scene header and recover the key from the argument segment rather than guessing a global code page.",
+        "Trace WORD from the argument segment to the text decoder, code-point table, glyph lookup and draw. Test whether the target uses native Unicode, CP932 tunnel or a custom replacement table.",
+        "Validate the font table, glyph atlas, runtime translation priority and save/load. A readable YSTB does not prove a new Chinese code point has a drawable glyph."
+      ],
+      "source_urls": [
+        "https://github.com/ilynthn/MeguLit/blob/24523580a76f225ae1be14a30c8a8346650efc7c/core/profiles/engines/yuris.cjs",
+        "https://github.com/ilynthn/MeguLit/blob/24523580a76f225ae1be14a30c8a8346650efc7c/services/original-engines/yuris.cjs",
+        "https://github.com/NotFaceGUI/yuris-kernel/blob/c7bac2ef231fdec8e0d2b7bdab0431a046457832/README.en.md"
+      ]
+    },
+    "AdvHD": {
+      "aliases": ["AdvHD", "Will"],
+      "profile": "core/profiles/engines/advhd.cjs",
+      "service": "services/original-engines/advhd.cjs",
+      "facts": [
+        "The public reader covers Will/Rio ARC layouts and rotated .wsc or .ws2 scripts. A visible narration record uses 0x41 followed by text, while a spoken line uses 0x42 with a speaker and text field.",
+        "The reader identifies Shift-JIS text and keeps voice, image and jump commands as non-display syntax. Later ARC variants store UTF-16LE names in the index but that does not change the scenario text decoder.",
+        "The profile reads script-defined message-window declarations. The actual window dimensions and positions can therefore be part of the game's data rather than a universal screen rectangle."
+      ],
+      "checks": [
+        "Classify old WSC and later WS2 archive/script variants and undo the exact byte rotation before decoding. Confirm the 0x41/0x42 record boundaries.",
+        "Trace speaker, narration, voice and image fields separately. Preserve NUL termination and command bytes when changing a line or rebuilding the script.",
+        "Read the title's window declaration and measure the translated line in that window. Test name placement, backlog and hide/show recovery."
+      ],
+      "source_urls": [
+        "https://github.com/ilynthn/MeguLit/blob/24523580a76f225ae1be14a30c8a8346650efc7c/core/profiles/engines/advhd.cjs",
+        "https://github.com/ilynthn/MeguLit/blob/24523580a76f225ae1be14a30c8a8346650efc7c/services/original-engines/advhd.cjs"
+      ]
+    },
+    "Bruns": {
+      "aliases": ["Bruns"],
+      "profile": "core/profiles/engines/bruns.cjs",
+      "service": "services/original-engines/bruns.cjs",
+      "facts": [
+        "The reader handles scene .bso files tagged EENC or EENZ, derives a key from the header, XOR-decodes the body and inflates EENZ data.",
+        "The scene grammar is Lisp-like Shift-JIS. send-string carries text, wait-w controls interaction, and codes such as [$Xname$K] identify a speaker while $N ends a line.",
+        "The profile expects GDI text and has a separate dialogue visibility recovery path. A text hook can therefore miss the line when the window is hidden or restored."
+      ],
+      "checks": [
+        "Validate EENC/EENZ decoding and the header-derived key before looking for text. Keep Lisp command syntax and $ style/color codes intact.",
+        "Trace send-string text into the GDI call and pair the exact A/W entry with its length. Check GetTextExtentPoint or the engine's width helper at the same boundary.",
+        "Test hide/show, normal dialogue, names, waits and backlog. Verify the GDI font contains the Chinese glyphs before changing the script codec."
+      ],
+      "source_urls": [
+        "https://github.com/ilynthn/MeguLit/blob/24523580a76f225ae1be14a30c8a8346650efc7c/core/profiles/engines/bruns.cjs",
+        "https://github.com/ilynthn/MeguLit/blob/24523580a76f225ae1be14a30c8a8346650efc7c/services/original-engines/bruns.cjs"
+      ]
+    },
+    "FVP": {
+      "aliases": ["FVP"],
+      "profile": "core/profiles/engines/fvp.cjs",
+      "service": "services/original-engines/fvp.cjs",
+      "facts": [
+        "The reader locates a scenario .hcb beside the executable and treats opcode 0x0E pushes as candidate strings with a one-byte length that includes the NUL.",
+        "The documented scenario text is Shift-JIS. A Chinese HD patch example keeps bytecode positions and writes GBK strings padded with NUL bytes into a parallel hidden .hcb, so the original code offsets remain usable.",
+        "The same reader drops ASCII asset names and commands from the visible text model. A string scan without opcode and asset classification will produce false positives."
+      ],
+      "checks": [
+        "Confirm the .hcb header and every 0x0E push before editing. Check the declared byte length, NUL and following opcode so a translation cannot move the next instruction.",
+        "Decide whether the exact title uses a parallel translation table, in-place padded strings or a runtime Unicode conversion. Do not assume the HD patch layout applies to another FVP build.",
+        "Measure short and long Chinese lines with the original font and check whether padding changes the parser but not the rendered string."
+      ],
+      "source_urls": [
+        "https://github.com/ilynthn/MeguLit/blob/24523580a76f225ae1be14a30c8a8346650efc7c/core/profiles/engines/fvp.cjs",
+        "https://github.com/ilynthn/MeguLit/blob/24523580a76f225ae1be14a30c8a8346650efc7c/services/original-engines/fvp.cjs"
+      ]
+    },
+    "Softpal": {
+      "aliases": ["Softpal"],
+      "profile": "core/profiles/engines/softpal.cjs",
+      "service": "services/original-engines/softpal.cjs",
+      "facts": [
+        "The reader pairs SCRIPT.SRC bytecode with TEXT.DAT. TEXT.DAT begins with a text-list header and stores CP932 NUL-terminated strings, with a title-specific encrypted form beginning with a dollar marker.",
+        "Message blocks carry offsets for text and speaker name, while choice blocks carry a text offset. The story order comes from script references rather than the order of strings in TEXT.DAT.",
+        "A translated pair must keep SCRIPT.SRC and TEXT.DAT synchronized. Editing only the text table can change a visible line while leaving name or choice references pointing to the old entry."
+      ],
+      "checks": [
+        "Identify PAC, SCRIPT.SRC and TEXT.DAT and confirm the text-table encryption before decoding. Preserve the index and NUL terminators.",
+        "Follow each message and choice block from bytecode offsets to decoded text and speaker fields. Record whether the engine converts CP932 to Unicode before layout.",
+        "Test names, choices, voice/control fields and backlog. Use explicit length accounting if a translation does not fit the original NUL-terminated slot."
+      ],
+      "source_urls": [
+        "https://github.com/ilynthn/MeguLit/blob/24523580a76f225ae1be14a30c8a8346650efc7c/core/profiles/engines/softpal.cjs",
+        "https://github.com/ilynthn/MeguLit/blob/24523580a76f225ae1be14a30c8a8346650efc7c/services/original-engines/softpal.cjs"
+      ]
+    },
+    "Shiina Rio": {
+      "aliases": ["Shiina Rio"],
+      "profile": "core/profiles/engines/shiinario.cjs",
+      "service": "services/original-engines/shiinario.cjs",
+      "facts": [
+        "The public reader identifies WARC archives and separates *_T.WAR scenario text from *_S.WAR compiled engine scripts. The scenario text is Shift-JIS .TXT with one message per non-empty line.",
+        "Speaker lines use the Japanese bracket form and command lines begin with a dollar marker. The compiled script archive does not itself contain the story text in the described layout.",
+        "WARC generations and title keys vary. Successful archive decryption is only the input step, while the runtime must still be checked for how it decodes, measures and draws each line."
+      ],
+      "checks": [
+        "Classify WARC generation and recover its title key before reading *_T.WAR. Keep the text archive and compiled script archive as separate inputs.",
+        "Preserve speaker and command lines while translating non-empty text lines. Confirm line identity if a rebuilt table or loose-file override changes file ordering.",
+        "Trace the Shift-JIS text into the actual font and draw path. Test long lines, names, backlog and any title-specific script renderer."
+      ],
+      "source_urls": [
+        "https://github.com/ilynthn/MeguLit/blob/24523580a76f225ae1be14a30c8a8346650efc7c/core/profiles/engines/shiinario.cjs",
+        "https://github.com/ilynthn/MeguLit/blob/24523580a76f225ae1be14a30c8a8346650efc7c/services/original-engines/shiinario.cjs"
+      ]
+    },
+    "Artemis Engine": {
+      "aliases": ["Artemis Engine"],
+      "profile": "core/profiles/engines/artemis.cjs",
+      "service": "services/original-engines/artemis.cjs",
+      "facts": [
+        "The public profile treats Artemis as a script-semantic engine with script-derived canvas and layer roles. It records an Artemis2 build where glyphs are rasterised on the CPU through a layout call, so GDI or GPU glyph observation can miss the real draw path.",
+        "The reader pairs a Chinese scene layer with a Japanese layer by scene identity instead of assuming command offsets remain equal. This is useful for checking multilingual data, not a claim about original EXE encoding.",
+        "The profile separates dialogue metrics, name/choice layer roles and backlog roles. Those surfaces need independent layout checks."
+      ],
+      "checks": [
+        "Classify the PFS/MJA generation and locate the scene language layer. Confirm which archive wins when a patch layer and original layer share a scene name.",
+        "Use the game's own script semantics to identify dialogue, name and choices. Trace the CPU rasterisation/layout call if the process has no matching GDI or GPU text calls.",
+        "Record canvas dimensions and script-defined window placement before testing Chinese line height, ruby, choice clipping and backlog."
+      ],
+      "source_urls": [
+        "https://github.com/ilynthn/MeguLit/blob/24523580a76f225ae1be14a30c8a8346650efc7c/core/profiles/engines/artemis.cjs",
+        "https://github.com/ilynthn/MeguLit/blob/24523580a76f225ae1be14a30c8a8346650efc7c/services/original-engines/artemis.cjs"
+      ]
+    }
+  }
+}
