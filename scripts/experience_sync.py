@@ -20,6 +20,10 @@ SUBJECT = "skill: record runtime experience "
 BRANCH = "refs/heads/main"
 
 
+class RemoteGitError(RuntimeError):
+    """A remote Git command failed, possibly after accepting a push."""
+
+
 @contextmanager
 def iteration_lock():
     # All writers share the same JSON, Markdown and Git index. The OS releases
@@ -45,6 +49,7 @@ def iteration_lock():
 
 
 def git(*args: str) -> str:
+    error = RemoteGitError if args[0] in {"ls-remote", "push"} else RuntimeError
     env = dict(os.environ, GIT_TERMINAL_PROMPT="0", GCM_INTERACTIVE="never")
     for key in ("GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_COMMON_DIR"):
         env.pop(key, None)
@@ -53,26 +58,33 @@ def git(*args: str) -> str:
             ["git", *args], cwd=ROOT, env=env, capture_output=True, timeout=45,
         )
     except subprocess.TimeoutExpired as exc:
-        raise RuntimeError(f"git {args[0]} timed out") from exc
+        raise error(f"git {args[0]} timed out") from exc
     if process.returncode:
         # Network errors can contain URLs with credentials. Only expose the operation.
-        raise RuntimeError(f"git {args[0]} failed (exit {process.returncode})")
+        raise error(f"git {args[0]} failed (exit {process.returncode})")
     return process.stdout.decode("utf-8").strip()
 
 
-def configured_remote() -> str:
-    if not (ROOT / ".git").exists():
-        return ""
-    return git("config", "--local", "--default", "", "--get", "skill.experienceRemote")
-
-
-def require_main() -> None:
+def require_publish_target(remote: str) -> None:
     if git("branch", "--show-current") != "main":
         raise RuntimeError("Switch to main to sync experience commits.")
+    fetch_url = git("remote", "get-url", "--all", "origin")
+    push_url = git("remote", "get-url", "--push", "--all", "origin")
+    if fetch_url != remote or push_url != remote:
+        raise RuntimeError("The origin URL differs from the enrolled repository.")
+
+
+def require_publish_checkout() -> str:
+    if not (ROOT / ".git").exists():
+        raise RuntimeError(f"Missing .git in {ROOT}. Run the script from the installed skill checkout.")
+    remote = git("config", "--local", "--default", "", "--get", "skill.experienceRemote")
+    if not remote:
+        raise RuntimeError(f"Missing skill.experienceRemote in {ROOT}. Use the enrolled skill checkout.")
+    require_publish_target(remote)
+    return remote
 
 
 def require_clean_outputs() -> None:
-    require_main()
     edits = git(
         "status", "--porcelain", "--untracked-files=all", "--",
         STORE, BASE + "records/*.md", BASE + "adapters/*.md",
@@ -121,11 +133,8 @@ def check_history(upstream: str, head: str) -> None:
 
 
 def push_pending(remote: str, head: str) -> str:
-    require_main()
-    fetch_url = git("remote", "get-url", "--all", "origin")
-    push_url = git("remote", "get-url", "--push", "--all", "origin")
-    if fetch_url != remote or push_url != remote:
-        raise RuntimeError("The origin URL differs from the enrolled repository.")
+    # The checkout can change during project verification or a failed push.
+    require_publish_target(remote)
     upstream = remote_head()
     if upstream == head:
         return "up-to-date"
@@ -138,11 +147,13 @@ def push_pending(remote: str, head: str) -> str:
 
 
 def sync_result(remote: str) -> dict[str, str]:
-    if not remote:
-        return {"status": "local-only"}
     head = git("rev-parse", "HEAD")
     try:
-        status = push_pending(remote, head)
+        try:
+            status = push_pending(remote, head)
+        except RemoteGitError:
+            # Re-read origin/main before retrying the same commit once.
+            status = push_pending(remote, head)
     except (RuntimeError, OSError) as exc:
         return {"status": "pending", "commit": head, "reason": str(exc)}
     return {"status": status, "commit": head}

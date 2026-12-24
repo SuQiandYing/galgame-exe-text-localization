@@ -25,9 +25,9 @@
 
 ## 自动推送经验到 GitHub
 
-在启用同步的副本中，`apply` 校验成功后会自动提交经验 JSON、作品记录和引擎适配页，推送到 `origin/main` 并核对远端提交号。游戏文件、截图和日志原件留在实战目录。断网时，下一次 `apply` 会带上待推送的经验，也可以直接运行 `python -B scripts/record_runtime_experience.py sync`。
+真实游戏回归通过后，Skill 必须从正式仓库执行 `apply`。脚本校验报告，按目标指纹回查记录，自动提交经验 JSON、作品记录和引擎适配页，推送到 `origin/main` 并核对远端提交号。游戏文件、截图和日志原件留在实战目录。
 
-每份新克隆的副本都使用独立的本地 Git 配置。启用方式和状态说明见[经验自动迭代](references/iteration/README.md)。
+`apply` 和 `sync` 需要正式 Git 仓库、本地绑定的 `skill.experienceRemote` 和匹配的 `origin`。断网时保留提交，恢复后用 `sync` 补推。完成条件和恢复步骤见[经验自动迭代](references/iteration/README.md)。
 
 ## 按需查阅
 

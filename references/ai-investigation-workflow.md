@@ -66,9 +66,9 @@ GARbro、VNTranslationTools、读取器、脚本导出器和归档工具只提�
 
 ## 阶段 8 成功后自动迭代
 
-真实游戏回归通过后，由 AI 运行 `prepare`，用当前实战记录补全报告，再执行 `validate` 和 `apply`。校验内容包括目标指纹、运行时轨迹和各项游戏回归证据。失败或部分完成的结果进入本地观察库。详见[自动迭代流程](iteration/README.md)。
+真实游戏回归通过后，必须从本次加载的技能根目录执行[自动迭代和推送](iteration/README.md)。游戏测试与证据保存在工作目录。运行 `prepare`，补全真实调用轨迹和回归结果，再执行 `validate` 和 `apply`。失败或部分完成的结果进入本地观察库。
 
-交付前检查版本记录、适配页和 `apply` 输出的 `sync.status`。`pushed` 或 `up-to-date` 表示已核对远端提交，`local-only` 表示当前副本使用本地模式。`pending` 时保留本地提交，读取 `reason`，解决网络或分支问题后运行 `sync`。下一次任务先按目标文件指纹和角色运行 `review`。
+交付前核对 `apply` 的精确匹配结果与远端提交号。遇到旧版 `local-only` 时用正式仓库重跑 `apply`，遇到 `pending` 时处理原因并补推。下一次任务先按目标文件指纹和角色运行 `review`。
 
 ## 证据等级
 

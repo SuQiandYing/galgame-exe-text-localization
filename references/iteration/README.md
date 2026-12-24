@@ -1,6 +1,6 @@
 # 实战经验自动迭代
 
-使用 Skill 时，AI 在开工前按文件指纹和角色运行 `review`。真实游戏回归通过后，AI 准备报告、绑定证据、更新版本经验和引擎适配页。已启用同步的副本在 `apply` 完成项目校验后自动提交并推送到 GitHub。
+开工前按文件指纹和角色运行 `review`。真实游戏回归通过后，必须在交付前自动完成报告校验、正式入库、精确回查、推送和远端核验。游戏测试可以在私有桌面和独立目录中进行，经验命令统一使用本次加载的正式技能仓库。
 
 失败、阻断或只完成部分路径的实战进入[运行时观察库](observations/README.md)。观察记录留在本地，供下一次 `review` 使用。
 
@@ -8,9 +8,10 @@
 
 ### 1. 准备带文件指纹的草稿
 
-下列命令从 Skill 根目录运行，示例游戏和报告位于仓库外的 `D:/Games/Example`。按本次实战填写目标、角色和验证日期。`prepare` 读取目标并计算 SHA-256。
+在本次加载的 `SKILL.md` 所在目录执行第一行，保存脚本的绝对路径。后续命令即使在游戏工作目录也使用同一脚本。示例游戏和报告位于仓库外的 `D:/Games/Example`。填写实际目标、角色和验证日期。`prepare` 读取目标并计算 SHA-256。
 
-    python -B scripts/record_runtime_experience.py prepare --engine "MAGES" --game-title "游戏标题" --engine-version "版本" --architecture x86 --verified-at 2026-12-24 --target "D:/Games/Example/game.exe" "主程序" --output "D:/Games/Example/success-report.json"
+    $recorder = (Resolve-Path -LiteralPath './scripts/record_runtime_experience.py').Path
+    python -B $recorder prepare --engine "MAGES" --game-title "游戏标题" --engine-version "版本" --architecture x86 --verified-at 2026-12-24 --target "D:/Games/Example/game.exe" "主程序" --output "D:/Games/Example/success-report.json"
 
 ### 2. 填写真实运行时结果
 
@@ -23,55 +24,60 @@
 
 每项 validation 需指向已登记的 game-regression 文件。运行时轨迹、截图、日志或回归报告保存在工作目录中，再填写报告路径。
 
-### 3. 校验并应用
+### 3. 校验、入库并自动推送
 
-    python -B scripts/record_runtime_experience.py validate --input "D:/Games/Example/success-report.json"
-    python -B scripts/record_runtime_experience.py apply --input "D:/Games/Example/success-report.json"
+    python -B $recorder validate --input "D:/Games/Example/success-report.json"
+    python -B $recorder apply --input "D:/Games/Example/success-report.json"
 
-validate 会确认报告字段、证据文件存在和校验结果，并写入证据 SHA-256。apply 会再次核对证据内容，再原子写入 experience-records.json，生成 records 下的作品记录和 adapters 下的运行时路线适配页，最后运行项目校验。
+`validate` 检查报告、目标与证据，写入证据 SHA-256。通过后继续执行 `apply`。已有校验完毕的报告可直接执行 `apply`。
+
+`apply` 写入前检查 Git 仓库、分支、远端绑定和经验文件的工作区状态。随后复核证据，更新经验 JSON 和 Markdown，执行项目校验，按 `review` 使用的文件角色与 SHA-256 精确查回本次记录。通过后自动提交、推送并读取 `origin/main` 核对提交号。
 
 同一目标构建按引擎、作品、版本、架构、文件作用和 SHA-256 去重。相同报告重复执行会返回 `already-recorded` 并检查待推送的提交。修订已经验证的记录时显式使用 `--replace`。
 
 ## GitHub 同步
 
-### 在新克隆的副本中启用
+### 正式仓库绑定
 
-同步开关保存在本仓库的 `.git/config`。新副本默认使用本地模式。确认当前分支为 `main`，Git 已配置提交身份和仓库写入权限。以下示例绑定本项目的 HTTPS 地址，`origin` 的拉取与推送地址都应和绑定值一致。
+`apply` 和 `sync` 都要求技能根目录有 `.git`，分支为 `main`，本地 `skill.experienceRemote` 与 `origin` 的拉取和推送地址一致。检查失败时脚本以非零状态退出。返回正式技能目录，复用原报告重跑 `apply`。禁止为临时副本新建 Git 仓库或更改绑定来绕过检查。
+
+首次安装正式仓库时，确认 Git 提交身份、写入权限和目标地址，再进行一次本地绑定。以下示例使用本项目的 HTTPS 地址。
 
     git remote -v
     git config --local skill.experienceRemote https://github.com/SuQiandYing/galgame-exe-text-localization.git
-    python -B scripts/record_runtime_experience.py sync
+    python -B $recorder sync
 
 `apply` 只提交 `experience-records.json` 和本次生成的 `records/`、`adapters/` 下的 Markdown。新同步记录中的目标与证据路径使用序号和文件名，保留文件角色及 SHA-256。原始路径保存在本地的 `success-report.json`，复验时使用这份报告。摘要、来源与备注按填写内容同步，填写时使用可共享的描述和链接。
 
 ### 核对结果和重试
 
-读取输出的 `record_id`、`sync.status` 和 `sync.commit`。同步以本地 Git 提交作为重试依据。`sync` 可以脱离原游戏目录执行。
+交付时报告 `record_id`、`sync.status` 和 `sync.commit`。成功要求 `apply` 退出码为 0、`match=exact`，且远端提交核验通过。`sync` 可以脱离原游戏目录补推已有提交。单独执行 `sync` 无法确认某份报告已经入库。
 
 | sync.status | 结果 | 下一步 |
 |---|---|---|
 | `pushed` | 已推送并核对远端提交号 | 向用户报告记录 ID 和提交号 |
 | `up-to-date` | 本地和远端指向同一提交 | 使用返回的提交号 |
-| `local-only` | 当前副本仅更新本地经验 | 需要同步时在该副本启用 Git 配置 |
+| `local-only`（旧版） | 正式迭代未完成 | 立即切回正式技能脚本，用同一报告执行 `apply` |
 | `pending` | 本地提交已保存，远端同步待确认，退出码为 2 | 查看 `sync.reason` 并在问题解决后补推 |
 
-网络恢复后可等待下一次 `apply` 自动补推，也可运行以下命令。它会先核对远端提交号，因此重复执行可以确认上一次推送是否已经送达。
+远端 Git 命令失败时，脚本先重查远端，再对同一提交自动重试一次。若仍为 `pending`，读取 `reason`，修复可恢复原因，执行以下命令。重跑 `apply` 可确认本次记录的 ID 和精确匹配结果。若仍受阻，向用户报告原因和待推提交号。
 
-    python -B scripts/record_runtime_experience.py sync
+    python -B $recorder sync
+    python -B $recorder apply --input "D:/Games/Example/success-report.json"
 
-远端已前进、目标地址变化或本地夹有其他提交时，先用 `git status -sb`、`git remote -v` 和 `git log --oneline --graph --all` 核对分支，处理差异后再运行 `sync`。若 `apply` 在提交前发现经验库有手工改动，先处理这些改动，再用原报告重跑 `apply`。需要切回纯本地模式时运行 `git config --local --unset skill.experienceRemote`。
+远端已前进、目标地址变化或本地夹有其他提交时，先用 `git status -sb`、`git remote -v` 和 `git log --oneline --graph --all` 核对分支，处理差异后再运行 `sync`。若 `apply` 在提交前发现经验库有手工改动，先处理这些改动，再用原报告重跑 `apply`。
 
 ## 后续查询
 
 按目标文件指纹查询历史路线
 
-    python -B scripts/record_runtime_experience.py match --target "D:/Games/Example/game.exe" "主程序"
+    python -B $recorder match --target "D:/Games/Example/game.exe" "主程序"
 
 exact 表示提交文件集合与历史记录相同。partial 表示只匹配一部分目标文件。命令输出匹配记录的 decoder、长度、字体、绘制、适配摘要、复用条件和限制，便于 AI 直接形成下一步检查清单。两种结果都要复核当前调用链、文件作用和功能范围，再决定路线是否适用。
 
 生成只读的适配审查清单
 
-    python -B scripts/record_runtime_experience.py review --target "D:/Games/Example/game.exe" "主程序" --output "D:/Games/Example/runtime-adaptation-review.json"
+    python -B $recorder review --target "D:/Games/Example/game.exe" "主程序" --output "D:/Games/Example/runtime-adaptation-review.json"
 
 `review` 会把匹配结果整理成目标文件指纹、decoder、四类长度、字体／绘制路径、适用条件、限制、已知失败边界和当前回归清单。若文件指纹未命中，但实际加载模块和调用路径已确认引擎，查阅[同引擎实战适配页](adapters/README.md)。例如，旧版本曾在测宽前解码，就在当前版本对照测宽前后的字节和字符数，按实测结果定位本次修改点。
 

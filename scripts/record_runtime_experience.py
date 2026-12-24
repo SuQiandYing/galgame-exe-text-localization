@@ -1095,16 +1095,15 @@ def use_portable_paths(record: dict[str, object]) -> None:
 
 def apply_report(input_path: Path, replace: bool) -> dict[str, object]:
     with experience_sync.iteration_lock():
-        remote = experience_sync.configured_remote()
-        if remote:
-            experience_sync.require_clean_outputs()
-        result = store_report(input_path, replace, publish=bool(remote))
+        remote = experience_sync.require_publish_checkout()
+        experience_sync.require_clean_outputs()
+        result = store_report(input_path, replace)
         # Remote errors must never roll back a verified local commit.
         result["sync"] = experience_sync.sync_result(remote)
         return result
 
 
-def store_report(input_path: Path, replace: bool, *, publish: bool) -> dict[str, object]:
+def store_report(input_path: Path, replace: bool) -> dict[str, object]:
     candidate = normalize_record(
         json.loads(input_path.read_text(encoding="utf-8")),
         require_evidence_hash=True,
@@ -1127,10 +1126,8 @@ def store_report(input_path: Path, replace: bool, *, publish: bool) -> dict[str,
     if existing_index is None:
         existing_index = next((index for index, record in enumerate(records) if record["record_id"] == candidate["record_id"]), None)
     existing = records[existing_index] if existing_index is not None else None
-    # A synced record can also be replayed in a later local-only checkout.
-    portable = existing is not None and existing["target_files"][0]["path"].startswith("target_files/")
-    identical = existing is not None and comparison_payload(existing) == comparison_payload(candidate)
-    if (publish or portable) and not identical:
+    # Preserve exact replays of early records that used absolute paths.
+    if existing is None or comparison_payload(existing) != comparison_payload(candidate):
         use_portable_paths(candidate)
     if existing is None:
         records.append(candidate)
@@ -1145,10 +1142,14 @@ def store_report(input_path: Path, replace: bool, *, publish: bool) -> dict[str,
     try:
         if action != "already-recorded":
             write_store(records)
-        if not publish or action != "already-recorded":
             write_derived_documents(records)
-        run_verify(check_only=publish)
-        if publish and action != "already-recorded":
+        run_verify(check_only=True)
+        # Read back through the same fingerprint lookup used by review before committing.
+        requested = {(target["role"], target["sha256"]) for target in candidate["target_files"]}
+        matches = matching_records(requested, candidate["engine"])
+        if not any(item["record_id"] == candidate["record_id"] and item["match"] == "exact" for item in matches):
+            raise RuntimeError("The saved record did not match the verified target fingerprints.")
+        if action != "already-recorded":
             paths = [STORE]
             for before, after in zip(documents_before, generated_document_snapshot()):
                 paths.extend(path for path, text in after.items() if before.get(path) != text)
@@ -1161,11 +1162,11 @@ def store_report(input_path: Path, replace: bool, *, publish: bool) -> dict[str,
             else:
                 atomic_write(STORE, store_before)
             restore_generated_documents(documents_before)
-            run_verify(check_only=publish)
+            run_verify(check_only=True)
         except Exception as rollback_error:
             raise RuntimeError("runtime experience update failed and rollback did not complete") from rollback_error
         raise
-    return {"action": action, "record_id": candidate["record_id"], "records": len(records)}
+    return {"action": action, "record_id": candidate["record_id"], "match": "exact", "records": len(records)}
 
 
 def generated_observation_snapshot() -> dict[Path, str]:
@@ -1325,6 +1326,15 @@ def match_records(targets: list[list[str]], engine: str | None) -> dict[str, obj
         requested.add(fingerprint)
 
     engine_filter = required_string(engine, "engine") if engine is not None else None
+    return {
+        "requested_targets": [{"role": role, "sha256": sha256} for role, sha256 in sorted(requested)],
+        "matches": matching_records(requested, engine_filter),
+        "observations": match_observations(requested, engine_filter),
+        "reuse_requires_review": True,
+    }
+
+
+def matching_records(requested: set[tuple[str, str]], engine_filter: str | None) -> list[dict[str, object]]:
     stored_records = load_store()["records"]
     grouped: dict[str, list[dict[str, object]]] = {}
     for record in stored_records:
@@ -1354,16 +1364,15 @@ def match_records(targets: list[list[str]], engine: str | None) -> dict[str, obj
             "evidence": record["evidence"],
         })
     matches.sort(key=lambda item: (0 if item["match"] == "exact" else 1, str(item["verified_at"]), str(item["record_id"])))
-    return {
-        "requested_targets": [{"role": role, "sha256": sha256} for role, sha256 in sorted(requested)],
-        "matches": matches,
-        "observations": match_observations(requested, engine),
-        "reuse_requires_review": True,
-    }
+    return matches
 
 
 def review_records(targets: list[list[str]], engine: str | None) -> dict[str, object]:
     matched = match_records(targets, engine)
+    publish_step = (
+        "真实游戏回归通过后，在正式技能仓库执行 prepare、validate、apply。"
+        "交付前核对记录 ID、match=exact、同步状态和远端提交号。"
+    )
     if not matched["matches"]:
         conclusion = "observations-require-investigation" if matched["observations"] else "no-compatible-record"
         checklist = [
@@ -1375,10 +1384,7 @@ def review_records(targets: list[list[str]], engine: str | None) -> dict[str, ob
                 "先读取匹配的失败观察，确认首个错误边界与当前目标仍然相同。",
                 "按观察记录中的下一步调查动作补齐运行时证据，再决定是否修改。",
             ])
-        else:
-            checklist.append("完成真实游戏回归后，使用 prepare、validate、apply 写入新的版本级经验。")
-        if matched["observations"]:
-            checklist.append("失败边界被修复并完成真实游戏回归后，使用 prepare、validate、apply 写入新的成功经验。")
+        checklist.append(publish_step)
         return {
             "format": "runtime-adaptation-review-v1",
             "generated_at": datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z"),
@@ -1398,6 +1404,7 @@ def review_records(targets: list[list[str]], engine: str | None) -> dict[str, ob
         "确认字体、glyph/fallback、测宽和最终绘制路径仍然相同。",
         "复核记录中的适用范围、复用条件和失败边界。",
         "在对白、姓名、选项、历史、换页、存档和长文本中完成目标版本回归。",
+        publish_step,
     ]
     reviewed_matches = []
     for match in matched["matches"]:
@@ -1447,7 +1454,7 @@ def list_records() -> list[dict[str, object]]:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Record a successful game-specific runtime localization and update local compatibility notes.")
+    parser = argparse.ArgumentParser(description="Publish verified game localization experience and keep partial observations locally.")
     subparsers = parser.add_subparsers(dest="action", required=True)
 
     prepare_parser = subparsers.add_parser("prepare", help="hash target files and create a report draft without changing compatibility records")
@@ -1463,7 +1470,7 @@ def main() -> None:
     validate_parser = subparsers.add_parser("validate", help="validate a success report and bind evidence-file hashes in the report")
     validate_parser.add_argument("--input", required=True, type=Path)
 
-    apply_parser = subparsers.add_parser("apply", help="store verified experience and sync it when enabled for this checkout")
+    apply_parser = subparsers.add_parser("apply", help="verify, commit and publish experience to the enrolled origin/main")
     apply_parser.add_argument("--input", required=True, type=Path)
     apply_parser.add_argument("--replace", action="store_true", help="replace an existing record with the same record_id")
     subparsers.add_parser("sync", help="retry pending verified experience commits on origin/main")
@@ -1519,9 +1526,10 @@ def main() -> None:
             result = apply_report(args.input.resolve(), args.replace)
         else:
             with experience_sync.iteration_lock():
-                result = {"sync": experience_sync.sync_result(experience_sync.configured_remote())}
+                remote = experience_sync.require_publish_checkout()
+                result = {"sync": experience_sync.sync_result(remote)}
         print(json.dumps(result, ensure_ascii=False))
-        if result["sync"]["status"] == "pending":
+        if result["sync"]["status"] not in {"pushed", "up-to-date"}:
             raise SystemExit(2)
         return
     if args.action == "prepare-observation":
