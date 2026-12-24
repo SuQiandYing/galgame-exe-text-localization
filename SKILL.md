@@ -11,20 +11,19 @@ description: 定位并修正 Windows Galgame EXE/DLL 的文本运行时问题。
 
 ## 默认处理流程
 
-1. 固定游戏版本、启动链、实际加载的 EXE/DLL、架构和 SHA-256，保存可重复触发的故障现象。
+1. 固定游戏版本、启动链、实际加载的 EXE/DLL、架构和 SHA-256，保存可重复触发的故障现象。用 `review` 查询相同文件与角色的历史经验，复核当前版本的调用路径。
 2. 核对同一条译文的源字节和目标程序收到的字节，记录预期编码。这样可以先区分输入文本或文件的问题与程序处理问题。
 3. 从实际测宽或绘制调用向上追踪目标 EXE/DLL 的字符串、字符步进和 decoder，找到第一个错误边界。
 4. 记录输入字节数、内部表示、字符计数、控制码、测量宽度和绘制计数，在已证实的最早错误处实施补丁。
 5. 回归不同文本界面、混排、长文本、控制码、换页和缺字情况，保存目标文件差分及可复验结果。
-6. 真实游戏回归通过后，再把带文件指纹和证据哈希的经验提交到自动迭代库。
+6. 真实游戏回归通过后，主动完成[经验自动迭代](references/iteration/README.md)。在游戏工作目录保存实战报告，依次执行 `prepare`、补全报告、`validate` 和 `apply`。启用同步的副本由 `apply` 自动提交经验并推送到 `origin/main`，交付时汇报记录 ID、`sync.status` 和提交号。若返回 `pending`，按原因处理并用 `sync` 补推。部分成功或失败时只记录本地观察。
 
 ## 按需打开资料
 
 - 初次使用时读[任务边界](references/scope-boundary.md)和[运行时核心](references/runtime-core/README.md)。
 - 乱码、问号或截断时读[编码改动决策](references/exe-encoding-change.md)。
 - 调用追踪或 Windows API 分析时读[运行时调查流程](references/ai-investigation-workflow.md)、[调用追踪](references/runtime-branch-tracing.md)或[字符与测量 API](references/runtime-win32-api.md)中当前需要的一页。
-- 目标调用已经指向特定引擎或实现时，再选读一篇匹配的[运行时案例](references/runtime-cases/README.md)或[实现笔记](references/implementation-notes/README.md)。项目名、扩展名和工具列表本身不够作为解包或引擎路线的触发依据。
+- 目标调用指向特定引擎后，若 `review` 没有命中当前构建，先查[同引擎实战适配页](references/iteration/adapters/README.md)。从旧记录提取可复核的解码、长度和绘制条件，在当前版本重新定位。仍缺证据时选读匹配的[运行时案例](references/runtime-cases/README.md)或[实现笔记](references/implementation-notes/README.md)。
 - 只有程序实际读取的文件、原始字节、解密结果或记录边界仍有缺口时，才读[输入来源附录](references/input-layer/README.md)。
-- 真实游戏成功后使用[经验自动迭代](references/iteration/README.md)。
 
 **无需通读全部引擎、解包和来源卡片。** 每次围绕目标构建与当前错误边界选择资料。

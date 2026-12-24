@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import argparse
 import hashlib
 import json
 import re
@@ -282,6 +283,9 @@ def check_clean_layout() -> dict[str, int]:
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser(description="Verify the skill and its local references.")
+    parser.add_argument("--check-only", action="store_true", help="verify without updating reports")
+    args = parser.parse_args()
     result = check_catalogue()
     catalogue = json.loads(CATALOGUE.read_text(encoding="utf-8"))
     result.update(check_reader_notes(catalogue))
@@ -290,16 +294,17 @@ def main() -> None:
     result.update(check_runtime_observations())
     result.update(check_source_notes())
     result.update(check_source_refresh_report())
-    documentation = audit_documents(write_report=True)
+    documentation = audit_documents(write_report=not args.check_only)
     result["documentation_pages"] = documentation["page_count"]
     result["documentation_issues"] = documentation["issue_count"]
     result.update(check_clean_sources())
     result.update(check_clean_layout())
     result["local_links"] = check_links()
     result["supplemental_pages"] = len(list((ROOT / "references" / "engine-routes" / "supplemental").glob("*.md")))
-    report = ROOT / "reports" / "project-verification.json"
-    report.parent.mkdir(parents=True, exist_ok=True)
-    report.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
+    if not args.check_only:
+        report = ROOT / "reports" / "project-verification.json"
+        report.parent.mkdir(parents=True, exist_ok=True)
+        report.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
     print(json.dumps(result, ensure_ascii=False))
 
 

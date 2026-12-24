@@ -12,12 +12,17 @@ import unicodedata
 from datetime import datetime, timezone
 from pathlib import Path
 
+if __package__:
+    from . import experience_sync
+else:
+    import experience_sync
 
-ROOT = Path(__file__).resolve().parents[1]
-ITERATION_ROOT = ROOT / "references" / "iteration"
+
+ROOT = experience_sync.ROOT
+STORE = ROOT / experience_sync.STORE
+ITERATION_ROOT = STORE.parent
 RECORDS_ROOT = ITERATION_ROOT / "records"
 ADAPTERS_ROOT = ITERATION_ROOT / "adapters"
-STORE = ITERATION_ROOT / "experience-records.json"
 FORMAT = "runtime-experience-v2"
 OBSERVATIONS_ROOT = ITERATION_ROOT / "observations"
 OBSERVATION_STORE = OBSERVATIONS_ROOT / "observations.json"
@@ -467,8 +472,9 @@ def normalize_sources(value: object) -> list[object]:
             result.append(required_string(item, f"sources[{index}]"))
             continue
         item = required_mapping(item, f"sources[{index}]")
-        ensure_known_fields(item, {"label", "url", "path"}, f"sources[{index}]")
-        location = item.get("url", item.get("path"))
+        # validate writes the canonical location field, which apply reads again.
+        ensure_known_fields(item, {"label", "url", "path", "location"}, f"sources[{index}]")
+        location = item.get("url", item.get("path", item.get("location")))
         result.append({
             "label": required_string(item.get("label"), f"sources[{index}].label"),
             "location": required_string(location, f"sources[{index}].url or path"),
@@ -570,12 +576,13 @@ def bind_evidence_files(
     if "game-regression" not in evidence_kinds:
         raise ValueError("evidence must include a game-regression file")
 
+    regression_paths = {item["path"] for item in evidence if item["kind"] == "game-regression"}
     for index, item in enumerate(record["validation"]):
         raw_path = Path(item["evidence"]).expanduser()
         path = raw_path.resolve() if raw_path.is_absolute() else (base / raw_path).resolve()
         absolute_path = path.as_posix()
-        if absolute_path not in evidence_paths:
-            raise ValueError(f"validation[{index}].evidence must reference a file in evidence")
+        if absolute_path not in regression_paths:
+            raise ValueError(f"validation[{index}].evidence must reference game-regression evidence")
         item["evidence"] = absolute_path
     record["evidence"] = evidence
 
@@ -1050,8 +1057,11 @@ def restore_generated_documents(snapshot: tuple[dict[Path, str], dict[Path, str]
             atomic_write(path, content)
 
 
-def run_verify() -> None:
-    subprocess.run([sys.executable, "-B", "scripts/verify_project.py"], cwd=ROOT, check=True)
+def run_verify(*, check_only: bool = False) -> None:
+    command = [sys.executable, "-B", "scripts/verify_project.py"]
+    if check_only:
+        command.append("--check-only")
+    subprocess.run(command, cwd=ROOT, check=True, stdout=subprocess.DEVNULL)
 
 
 def validate_report(input_path: Path) -> dict[str, object]:
@@ -1070,7 +1080,31 @@ def validate_report(input_path: Path) -> dict[str, object]:
     }
 
 
+def use_portable_paths(record: dict[str, object]) -> None:
+    # Keep the original, re-verifiable paths in the local validated report.
+    aliases = {}
+    for field in ("target_files", "evidence"):
+        for index, item in enumerate(record[field], 1):
+            original = item["path"]
+            item["path"] = f"{field}/{index:04d}-{Path(original).name}"
+            if field == "evidence":
+                aliases[original] = item["path"]
+    for item in record["validation"]:
+        item["evidence"] = aliases[item["evidence"]]
+
+
 def apply_report(input_path: Path, replace: bool) -> dict[str, object]:
+    with experience_sync.iteration_lock():
+        remote = experience_sync.configured_remote()
+        if remote:
+            experience_sync.require_clean_outputs()
+        result = store_report(input_path, replace, publish=bool(remote))
+        # Remote errors must never roll back a verified local commit.
+        result["sync"] = experience_sync.sync_result(remote)
+        return result
+
+
+def store_report(input_path: Path, replace: bool, *, publish: bool) -> dict[str, object]:
     candidate = normalize_record(
         json.loads(input_path.read_text(encoding="utf-8")),
         require_evidence_hash=True,
@@ -1092,30 +1126,33 @@ def apply_report(input_path: Path, replace: bool) -> dict[str, object]:
     existing_index = identity_index
     if existing_index is None:
         existing_index = next((index for index, record in enumerate(records) if record["record_id"] == candidate["record_id"]), None)
-    if existing_index is not None:
-        if comparison_payload(records[existing_index]) == comparison_payload(candidate):
-            try:
-                write_derived_documents(records)
-                run_verify()
-            except Exception:
-                try:
-                    restore_generated_documents(documents_before)
-                    run_verify()
-                except Exception as rollback_error:
-                    raise RuntimeError("runtime experience regeneration failed and rollback did not complete") from rollback_error
-                raise
-            return {"action": "already-recorded", "record_id": candidate["record_id"], "records": len(records)}
+    existing = records[existing_index] if existing_index is not None else None
+    # A synced record can also be replayed in a later local-only checkout.
+    portable = existing is not None and existing["target_files"][0]["path"].startswith("target_files/")
+    identical = existing is not None and comparison_payload(existing) == comparison_payload(candidate)
+    if (publish or portable) and not identical:
+        use_portable_paths(candidate)
+    if existing is None:
+        records.append(candidate)
+        action = "added"
+    elif comparison_payload(existing) == comparison_payload(candidate):
+        action = "already-recorded"
+    else:
         if not replace:
             raise ValueError(f"record_id already exists with different data: {candidate['record_id']}. Use --replace to update it.")
         records[existing_index] = candidate
         action = "replaced"
-    else:
-        records.append(candidate)
-        action = "added"
     try:
-        write_store(records)
-        write_derived_documents(records)
-        run_verify()
+        if action != "already-recorded":
+            write_store(records)
+        if not publish or action != "already-recorded":
+            write_derived_documents(records)
+        run_verify(check_only=publish)
+        if publish and action != "already-recorded":
+            paths = [STORE]
+            for before, after in zip(documents_before, generated_document_snapshot()):
+                paths.extend(path for path, text in after.items() if before.get(path) != text)
+            experience_sync.commit_record(candidate["record_id"], paths)
     except Exception:
         try:
             if store_before is None:
@@ -1124,7 +1161,7 @@ def apply_report(input_path: Path, replace: bool) -> dict[str, object]:
             else:
                 atomic_write(STORE, store_before)
             restore_generated_documents(documents_before)
-            run_verify()
+            run_verify(check_only=publish)
         except Exception as rollback_error:
             raise RuntimeError("runtime experience update failed and rollback did not complete") from rollback_error
         raise
@@ -1426,9 +1463,10 @@ def main() -> None:
     validate_parser = subparsers.add_parser("validate", help="validate a success report and bind evidence-file hashes in the report")
     validate_parser.add_argument("--input", required=True, type=Path)
 
-    apply_parser = subparsers.add_parser("apply", help="store a success report and rebuild runtime records and adapters")
+    apply_parser = subparsers.add_parser("apply", help="store verified experience and sync it when enabled for this checkout")
     apply_parser.add_argument("--input", required=True, type=Path)
     apply_parser.add_argument("--replace", action="store_true", help="replace an existing record with the same record_id")
+    subparsers.add_parser("sync", help="retry pending verified experience commits on origin/main")
 
     prepare_observation_parser = subparsers.add_parser("prepare-observation", help="hash target files and create a failed or partial runtime observation draft")
     prepare_observation_parser.add_argument("--engine", required=True)
@@ -1476,8 +1514,15 @@ def main() -> None:
     if args.action == "validate":
         print(json.dumps(validate_report(args.input.resolve()), ensure_ascii=False))
         return
-    if args.action == "apply":
-        print(json.dumps(apply_report(args.input.resolve(), args.replace), ensure_ascii=False))
+    if args.action in {"apply", "sync"}:
+        if args.action == "apply":
+            result = apply_report(args.input.resolve(), args.replace)
+        else:
+            with experience_sync.iteration_lock():
+                result = {"sync": experience_sync.sync_result(experience_sync.configured_remote())}
+        print(json.dumps(result, ensure_ascii=False))
+        if result["sync"]["status"] == "pending":
+            raise SystemExit(2)
         return
     if args.action == "prepare-observation":
         result = prepare_observation(
@@ -1497,7 +1542,8 @@ def main() -> None:
         print(json.dumps(validate_observation_report(args.input.resolve()), ensure_ascii=False))
         return
     if args.action == "apply-observation":
-        print(json.dumps(apply_observation_report(args.input.resolve(), args.replace), ensure_ascii=False))
+        with experience_sync.iteration_lock():
+            print(json.dumps(apply_observation_report(args.input.resolve(), args.replace), ensure_ascii=False))
         return
     if args.action == "match":
         print(json.dumps(match_records(args.target, args.engine), ensure_ascii=False, indent=2))

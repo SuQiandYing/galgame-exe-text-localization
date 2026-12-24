@@ -21,7 +21,13 @@
 3. 从实际测宽或绘制调用追踪到字符串、字符计数和 decoder。
 4. 在首个已证实的错误边界修改，并检查共享调用者与下游计数。
 5. 用真实游戏回归不同文本、界面、混排和长文本。
-6. 保存调用轨迹、补丁差分和回归证据。游戏成功后使用自动迭代流程。
+6. 保存调用轨迹、补丁差分和回归证据。真实游戏回归通过后，由 Skill 写入经验库并更新引擎适配页。
+
+## 自动推送经验到 GitHub
+
+在启用同步的副本中，`apply` 校验成功后会自动提交经验 JSON、作品记录和引擎适配页，推送到 `origin/main` 并核对远端提交号。游戏文件、截图和日志原件留在实战目录。断网时，下一次 `apply` 会带上待推送的经验，也可以直接运行 `python -B scripts/record_runtime_experience.py sync`。
+
+每份新克隆的副本都使用独立的本地 Git 配置。启用方式和状态说明见[经验自动迭代](references/iteration/README.md)。
 
 ## 按需查阅
 
@@ -29,6 +35,6 @@
 - [EXE 编码改动决策](references/exe-encoding-change.md)、[运行时调用追踪](references/runtime-branch-tracing.md)和[字符与测量 API](references/runtime-win32-api.md)用于定位运行时边界。
 - [运行时案例](references/runtime-cases/README.md)、[实现笔记](references/implementation-notes/README.md)和[引擎路线](references/engine-routes/README.md)在目标程序已经出现对应模块或调用后再选读。
 - [输入来源调查](references/input-layer/README.md)只在程序实际读取的文件或字节仍有缺口时使用。
-- [本地来源卡片](references/source-notes/README.md)让技术资料可离线核对；[自动迭代流程](references/iteration/README.md)收录已完成真实游戏回归的路线。
+- [本地来源卡片](references/source-notes/README.md)用于离线核对技术资料。
 
 一次任务按当前故障选少量页面即可。完整目录见[结构地图](references/structure-map.md)。
