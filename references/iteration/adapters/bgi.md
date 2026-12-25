@@ -4,10 +4,10 @@
 
 使用前先检查目标文件指纹、文本路径和版本条件。记录提供版本级适配路线，多条不同作品或版本重复通过后才显示为候选复用。
 
-## [恋と魔法のティーパーティー -mofmof wonderful days- 体験版 · 1.689.3](../records/bgi-mofmof-wonderful-days-cf831213-2026-12-25-d66956998461.md)
+## [恋と魔法のティーパーティー -mofmof wonderful days-　体験版 · 1.689.3](../records/bgi-mofmof-wonderful-days-cf831213-2026-12-25-d66956998461.md)
 
 - 验证日期：2026-12-25
-- 适配摘要：沿用引擎的 UTF-8 正文模式，分别处理旧编码脚本转换、菜单家族枚举、逐字回退和位图采样边界。
-- 匹配条件：同一句合法 UTF-8 输入在强制 CP932 转码后首次变化，正文层已经处于模式 1。
-- 目标文件 SHA-256 前缀：0ebdcd6bdb939012
+- 适配摘要：Keep the BGI UTF-8 text path, preserve the legacy CP932 branch, and keep font selection and glyph fallback fixes version-scoped.
+- 匹配条件：Use only after matching the final executable fingerprint, UTF-8 mode, script layout, and the first decoder boundary.
+- 目标文件 SHA-256 前缀：b6bd1446b9b8dd4e
 
