@@ -767,6 +767,210 @@
       ],
       "sources": [],
       "notes": "在隔离目录验证。读档后注音句及随后一句的正文区域与保存前对应帧逐像素一致。发布版通过键盘进入序章并正常退出。"
+    },
+    {
+      "record_schema": "runtime-experience-v2",
+      "record_id": "fvp-engine-33ca87ed4a-2026-12-25-ff6d42f35a38",
+      "status": "verified",
+      "result": "success",
+      "engine": "FVP",
+      "game_title": "はっぴぃ☆マーガレット！",
+      "engine_version": "ver1.2 UTF-8 字体菜单修订版",
+      "architecture": "x86",
+      "verified_at": "2026-12-25",
+      "recorded_at": "2026-12-25T11:43:45Z",
+      "target_files": [
+        {
+          "path": "target-0001",
+          "role": "原始日文脚本",
+          "sha256": "1d3b045b75714e6b3bb4e31618ab64a31eebf1c4beb335ae74e62a2cd5d9b3db"
+        },
+        {
+          "path": "target-0002",
+          "role": "主程序",
+          "sha256": "d7162048637fbb4cdd05a16e62b9309f0890ea1fcd9d8705e2c6df5c7648ed67"
+        }
+      ],
+      "runtime": {
+        "encoding": {
+          "source": "CP932 原剧本和排版字面量。原有配置里的可逆字体名使用 CP936。",
+          "translation": "主对白按原始偏移读取外置 UTF-8 译文。系统枚举提供 UTF-16 家族名。",
+          "internal": "窄字节 VM 保留对白引用和独立的字体标签。布局与测绘使用 UTF-16 码元。"
+        },
+        "decoder": "0x418A3D 将列表索引传给字体标签构造函数。0x40E87C 和 0x40C87D 在排版时展开标签和对白引用。配置中的 0x1D 前缀表示 UTF-8 家族名，未标记名称按 CP936 还原。",
+        "length": {
+          "input": "布局中的字体标签由 0x1D 加四个 A 至 P 的字符组成，另留结尾零。索引按十六进制从高位到低位写入。",
+          "internal": "家族缓冲区共 32 个 UTF-16 码元含结尾零。Wingdings 2 展开后为 11 个码元。",
+          "measure": "0x408DB7 调用 DrawTextW，计数 1，标志 0x0C00。名称首字母 W 在备用字体下测得 51 × 65。",
+          "draw": "0x408E63 经 0x4491D0 逐码元调用 DrawTextW，计数 1，标志 0x0800。名称的测宽与绘制均使用相同的备用字体。"
+        },
+        "font": "先枚举 GB2312_CHARSET，再用 DEFAULT_CHARSET 追加横排 TrueType 家族并去重。选入实际字体后检查 GetTextMetricsW 的 tmCharSet 和 GetGlyphIndicesW 的缺字标记。",
+        "draw": "自绘列表用候选字体排版名称。9 个符号家族的名称改由微软雅黑输出。切到霞鹜文楷 Medium 后，正文 U+6811 的测宽与绘制都使用该家族，测量尺寸为 77 × 101。",
+        "patch_method": "在 0x408D8B 对应的字体选择路径，遇到实际字符集为 SYMBOL_CHARSET 且普通文本码元不超过 U+00FF 时，沿已有逐字回退路径选择可读字体。保留菜单家族与保存值。"
+      },
+      "adapter": {
+        "summary": "逐项比对枚举、布局和实际字形。名称字符正确但字母被画成图标时，在选入字体后核对字符集，让测宽与绘制共用回退结果。",
+        "scope": "本作 ver1.2 x86 外置 UTF-8 字体菜单修订版与所列原始日文脚本。",
+        "trigger": "核对两份目标指纹、字体标签展开入口及逐码元测绘调用。复现候选字体绘制自己名称时的符号映射。",
+        "route": [
+          {
+            "stage": "enumeration",
+            "observation": "本机通用横排家族 230 个，其中 TrueType 220 个。游戏与这 220 个家族逐名匹配。",
+            "change": "沿用原先 99 个家族的排列，再追加其余家族。分开统计布局文本与实际输出字体。"
+          },
+          {
+            "stage": "font",
+            "observation": "9 个符号家族都能为名称中的字母返回有效字形编号。菜单上的字母却显示成图标。",
+            "change": "选入字体后检查实际字符集，对低位普通字符使用已有逐字回退。"
+          },
+          {
+            "stage": "draw",
+            "observation": "滚动时绘制槽循环复用。选中栏与可见列表都会绘制字体名。",
+            "change": "按可见位置记录列表，配对检查名称逐字输出、选中栏和切换字体后的正文。"
+          }
+        ],
+        "reuse_conditions": [
+          "确认标签来自字体名称，复核实际字符集、绘制用途和保留图标的范围。",
+          "同时确认测宽和绘制使用同一个字体选择入口。"
+        ],
+        "manual_steps": [
+          "在同一页记录坏行及相邻字体，核对家族名、码元、实际字体与字符集。",
+          "滚至列表两端，点选原坏行，切换可覆盖中文的家族，进入剧情并重启复查。"
+        ]
+      },
+      "validation": [
+        {
+          "case": "font_menu_same_page",
+          "status": "passed",
+          "evidence": "evidence-0006"
+        },
+        {
+          "case": "symbol_selected_label",
+          "status": "passed",
+          "evidence": "evidence-0007"
+        },
+        {
+          "case": "scroll_to_last_family",
+          "status": "passed",
+          "evidence": "evidence-0008"
+        },
+        {
+          "case": "scroll_back_to_first_family",
+          "status": "passed",
+          "evidence": "evidence-0009"
+        },
+        {
+          "case": "choose_chinese_family",
+          "status": "passed",
+          "evidence": "evidence-0010"
+        },
+        {
+          "case": "chinese_first_line",
+          "status": "passed",
+          "evidence": "evidence-0011"
+        },
+        {
+          "case": "advance_dialogue",
+          "status": "passed",
+          "evidence": "evidence-0012"
+        },
+        {
+          "case": "release_translation_pool_and_vm",
+          "status": "passed",
+          "evidence": "evidence-0013"
+        },
+        {
+          "case": "enumeration_and_symbol_labels",
+          "status": "passed",
+          "evidence": "evidence-0014"
+        },
+        {
+          "case": "release_restart_advance_exit",
+          "status": "passed",
+          "evidence": "evidence-0014"
+        }
+      ],
+      "limitations": [
+        "本机遍历 220 个家族并逐字检查 9 个符号家族的名称。实际切换样本为 Wingdings 2 和霞鹜文楷 Medium。",
+        "本次正式版检查 28 条译文初始化、设置恢复、序章推进和正常退出。截图和逐字调用轨迹取自相应测试构建。"
+      ],
+      "failure_boundaries": [
+        "自绘名称的 UTF-16 值正确，符号字体仍把普通字母映射到图标。仅检查字形编号是否为 0xFFFF 无法识别此故障。"
+      ],
+      "evidence": [
+        {
+          "kind": "runtime-trace",
+          "path": "evidence-0001",
+          "sha256": "92651c80e4db8533a5a2c0986ff5530401d255c112a5cf90bb074342a03972e9"
+        },
+        {
+          "kind": "runtime-trace",
+          "path": "evidence-0002",
+          "sha256": "c4633b91a28b195f6961160ab5dd85495cb2b3b58c1aab8b970d4cb92829dd8c"
+        },
+        {
+          "kind": "binary-diff",
+          "path": "evidence-0003",
+          "sha256": "59be4a78a35ab4abf322900e707e06761f753db33c13cbbdace983d132536606"
+        },
+        {
+          "kind": "binary-diff",
+          "path": "evidence-0004",
+          "sha256": "1655d7c885c4d74ee7ca4238c16f7c311ac20f7387f86d144bc5d0de420ed3e9"
+        },
+        {
+          "kind": "game-regression",
+          "path": "evidence-0005",
+          "sha256": "715e254cc8f79e89587739848cf0a4439a8fc8e74b78d9b70100099618c776b3"
+        },
+        {
+          "kind": "game-regression",
+          "path": "evidence-0006",
+          "sha256": "c1770dfbe81c9e37034fcc62c0091ba68cad976f62e7d3e688a58508b5749315"
+        },
+        {
+          "kind": "game-regression",
+          "path": "evidence-0007",
+          "sha256": "892e1ecd9cc78889c1e1da397757f914c35d7fe37000e6c9b0332646716ce5a8"
+        },
+        {
+          "kind": "game-regression",
+          "path": "evidence-0008",
+          "sha256": "9a03ce14bc1622bc44aa2ef13b230d413011d126239b607d569c19bf97ba0156"
+        },
+        {
+          "kind": "game-regression",
+          "path": "evidence-0009",
+          "sha256": "cb0282bb57f5ccdbd53652f1ac50a485baa213d7389ff21c9f8a1a71791bc712"
+        },
+        {
+          "kind": "game-regression",
+          "path": "evidence-0010",
+          "sha256": "655a8c0c40915868499aa3be6bf4952479379a5ae33a01a87047edcf85d1d0d8"
+        },
+        {
+          "kind": "game-regression",
+          "path": "evidence-0011",
+          "sha256": "7af872967694a2f3973bb5a936a3a1436f7c8b390fd23c7b1a9603530caaf26b"
+        },
+        {
+          "kind": "game-regression",
+          "path": "evidence-0012",
+          "sha256": "098ed8a1428fbbd9db3754e8b58f574d7bc729ead04b05723135703241893636"
+        },
+        {
+          "kind": "game-regression",
+          "path": "evidence-0013",
+          "sha256": "36d25db75753debcc42d08e5f1ab38a06998bdba60a3a6aa0f233e6098e0c1a6"
+        },
+        {
+          "kind": "game-regression",
+          "path": "evidence-0014",
+          "sha256": "179355628f1eef1b90c597d9cf663a168b522a40812d984bc35b36b87fdfedb7"
+        }
+      ],
+      "sources": [],
+      "notes": "实际绘制所用的家族可能与存储的选择不同。对照相同页面和正文检查，区分可读性回退与用户主动更换字体。"
     }
   ]
 }
