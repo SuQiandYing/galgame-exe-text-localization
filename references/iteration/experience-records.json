@@ -351,6 +351,189 @@
       ],
       "sources": [],
       "notes": "私有桌面实测 19 条译文全部匹配，202 组绘制和测宽字节一致，覆盖 192 种中文字符与标点。关闭跟踪后重新启动，首句对白区域逐像素一致，正常退出码为 0。"
+    },
+    {
+      "record_schema": "runtime-experience-v2",
+      "record_id": "artemis-dl-6ca7fbca-2026-12-25-13b04d7b1745",
+      "status": "verified",
+      "result": "success",
+      "engine": "Artemis",
+      "game_title": "妹スパイラル ＤＬ版",
+      "engine_version": "Artemis 1710，Windows DL 1.4",
+      "architecture": "x86",
+      "verified_at": "2026-12-25",
+      "recorded_at": "2026-12-25T01:41:58Z",
+      "target_files": [
+        {
+          "path": "target-0001",
+          "role": "主程序",
+          "sha256": "a4c9dae665b9953c8f8644284ba79aade4ed1a41f4aad34837dfc1148cbc084d"
+        }
+      ],
+      "runtime": {
+        "encoding": {
+          "source": "原始剧情、标签和配置采用 CP932，原版运行时为模式 0。",
+          "translation": "首章译文与配套脚本使用无 BOM 的 UTF-8。",
+          "internal": "解析器保存以零结尾的字节串。模式 2 按 UTF-8 划分字符，取单个 UTF-16 码元交给字形层。"
+        },
+        "decoder": "读取入口 0x63D3D0 优先取同名外置资源，其次读取归档。0x623951 传入脚本缓冲区与编码模式，0x472E90 设定末端。0x413950 计算尾随字节数，0x6508F0 在模式 2 调用 0x4284E0 取宽字符。",
+        "length": {
+          "input": "脚本长度以字节计，首章内置输入 253887 字节，外置回归输入 253804 字节。",
+          "internal": "0x472EBB 用 strlen 确定字节末端。0x5F5330 按首字节推进，连续英文字母可成组。",
+          "measure": "0x5F7FF0 逐字解码，0x5F8754 累加字形水平步长。实测普通汉字为 24 像素，字号标签内为 30 像素。",
+          "draw": "首句 54 字节得到 18 个码元和 18 次字形请求。长句 147 字节对应 49 次，混排 58 字节对应 24 次。字形缓存命中时可省去轮廓查询。"
+        },
+        "font": "对话及回看选用微软雅黑，CreateFontA 使用字符集 134。核对简体汉字的轮廓返回值和截图。",
+        "draw": "正文从 0x621B53、回看从 0x5F532A 进入排版。0x490F07 交付字形参数，0x64D2F0 请求字形，0x5FA830 在模式 2 调用 GetGlyphOutlineW。",
+        "patch_method": "独立主程序内嵌转换后的 PF2 资源，保留原始分卷的命名。启用 UTF-8 配置，修正提前创建的回看层与标签解析器的默认编码。窗口标题转换后交给 SetWindowTextW，新存档独立存放。"
+      },
+      "adapter": {
+        "summary": "启用引擎原生 UTF-8 模式，同时检查标签表、首个文本层和宽字符字形入口。",
+        "scope": "限本次核对的 Windows DL 1.4 主程序指纹及引擎 1710 的 x86 构建。",
+        "trigger": "脚本解析器支持模式 2，回看层在应用配置之前创建，行标签表有独立编码字段。",
+        "route": [
+          {
+            "stage": "decoder",
+            "observation": "模式 0 按日文双字节规则识别首字节，模式 2 提供 UTF-8 步进及宽字符解码。",
+            "change": "将配套脚本和场景索引统一转码，使用原生模式 2。"
+          },
+          {
+            "stage": "parser",
+            "observation": "切换脚本后，标签表独立读取仍按模式 0 拆分，首章产生 366 条标签提示。",
+            "change": "在 0x65BCA7 的标签表读取调用前设定模式 2，复测提示清零。"
+          },
+          {
+            "stage": "layout",
+            "observation": "配置生效前 0x64BC58 已创建首个文本层，回看会按旧模式处理同一批译文。",
+            "change": "将 0x64ADDC 的初始编码设为 2，核对正文与回看逐字解码和字形参数。"
+          },
+          {
+            "stage": "draw",
+            "observation": "内置日文字体缺少部分简体字，窄字符标题接口按系统代码页解释输入。",
+            "change": "选用覆盖测试字形的系统字体，启用宽字符轮廓和窗口标题接口。"
+          }
+        ],
+        "reuse_conditions": [
+          "复核主程序指纹、脚本来源、首层初始化顺序及模式 2 对应的解码分支。",
+          "目标系统能选用覆盖所需字符的字体。"
+        ],
+        "manual_steps": [
+          "对照资源字节与实际解析长度，检查行标签和背景名能否匹配。",
+          "分别检查正文、回看和读档后的回看画面，逐字核对测宽与字形记录。"
+        ]
+      },
+      "validation": [
+        {
+          "case": "私有桌面独立启动、中文逐字解码及日文衔接",
+          "status": "passed",
+          "evidence": "evidence-0005"
+        },
+        {
+          "case": "首句中文绘制",
+          "status": "passed",
+          "evidence": "evidence-0006"
+        },
+        {
+          "case": "长句自动换行与翻页",
+          "status": "passed",
+          "evidence": "evidence-0007"
+        },
+        {
+          "case": "回看四句中文",
+          "status": "passed",
+          "evidence": "evidence-0008"
+        },
+        {
+          "case": "外置脚本简体字、中日英数字与标点混排",
+          "status": "passed",
+          "evidence": "evidence-0009"
+        },
+        {
+          "case": "字号控制标签与字宽恢复",
+          "status": "passed",
+          "evidence": "evidence-0010"
+        },
+        {
+          "case": "混排和字号控制在回看中显示",
+          "status": "passed",
+          "evidence": "evidence-0011"
+        },
+        {
+          "case": "读档后回看首章中文",
+          "status": "passed",
+          "evidence": "evidence-0012"
+        }
+      ],
+      "limitations": [
+        "覆盖首章开头四句中文及后续日文衔接，验证范围限于所测对话、回看和存读档流程。",
+        "本次验证使用基本多文种平面内的字符，其他字符需另外确认码元处理。",
+        "新程序依赖原版主程序校验和游戏资源分卷。"
+      ],
+      "failure_boundaries": [],
+      "evidence": [
+        {
+          "kind": "runtime-trace",
+          "path": "evidence-0001",
+          "sha256": "a6a0406b04ddf48acaee0aa1bab75da7a891ec06e8feee600173dc391f14b6d9"
+        },
+        {
+          "kind": "runtime-trace",
+          "path": "evidence-0002",
+          "sha256": "b500e8b0ab12ce3566b01a002fa08ba78af58e7ad19bc88dfd1201d6622a7a7a"
+        },
+        {
+          "kind": "runtime-trace",
+          "path": "evidence-0003",
+          "sha256": "6400d48b199af88a834d86bcca5722f138a00dc0400d2c77c75e7543edc464df"
+        },
+        {
+          "kind": "runtime-trace",
+          "path": "evidence-0004",
+          "sha256": "c622ff7275c7245617b7dd7970667732284ffe149da46a66cdba7a37e5851533"
+        },
+        {
+          "kind": "game-regression",
+          "path": "evidence-0005",
+          "sha256": "674904ae36da93b659b17cb0719b054123fe5730368399d9510a97209344ac82"
+        },
+        {
+          "kind": "game-regression",
+          "path": "evidence-0006",
+          "sha256": "65a2649f353f373fc0becc744c1d8488f47a2648aceccf5106b4432cfee5fad5"
+        },
+        {
+          "kind": "game-regression",
+          "path": "evidence-0007",
+          "sha256": "1aa4945ccdeff63094f82f6225f701b73a325b4b7ccd3b94693acf561bb49c89"
+        },
+        {
+          "kind": "game-regression",
+          "path": "evidence-0008",
+          "sha256": "f01d7c8302bc1d80d9ea24a4a8f300806c2f84bb95e6e64213d9c6ff29d74b5e"
+        },
+        {
+          "kind": "game-regression",
+          "path": "evidence-0009",
+          "sha256": "61e1609166b618134a1c94b0aec118b2812d09473320da85b2bb6a0145775534"
+        },
+        {
+          "kind": "game-regression",
+          "path": "evidence-0010",
+          "sha256": "b63515b4f9d687f4c1b6295acc40cd1d30f5a468d31ea0edd068a307ff859a7c"
+        },
+        {
+          "kind": "game-regression",
+          "path": "evidence-0011",
+          "sha256": "138ea990a4537f404d916b69de183001793cb04113225d2df4bedb9b2235c7a0"
+        },
+        {
+          "kind": "game-regression",
+          "path": "evidence-0012",
+          "sha256": "21e1b7293b5da70d986c8f4757ec8e703e05058cdb1ef7f19b2d9e548ee8887d"
+        }
+      ],
+      "sources": [],
+      "notes": "私有桌面直接启动核对窗口，另用后台输入与帧采集核对画面。运行时跟踪比对了正文与回看中的 16 组文本。"
     }
   ]
 }
