@@ -7,7 +7,7 @@
 ## [恋と魔法のティーパーティー -mofmof wonderful days-　体験版 · 1.689.3](../records/bgi-mofmof-wonderful-days-cf831213-2026-12-25-d66956998461.md)
 
 - 验证日期：2026-12-25
-- 适配摘要：Keep the BGI UTF-8 text path, preserve the legacy CP932 branch, and keep font selection and glyph fallback fixes version-scoped.
-- 匹配条件：Use only after matching the final executable fingerprint, UTF-8 mode, script layout, and the first decoder boundary.
+- 适配摘要：保留 BGI UTF-8 文本路径和旧 CP932 分支，字体选择与字形回退修复仅适用于已核对的版本。
+- 匹配条件：只有在匹配最终可执行文件指纹、UTF-8 模式、脚本布局和首个解码边界后才可复用。
 - 目标文件 SHA-256 前缀：b6bd1446b9b8dd4e
 

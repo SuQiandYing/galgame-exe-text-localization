@@ -992,98 +992,98 @@
       ],
       "runtime": {
         "encoding": {
-          "source": "Original script uses CP932.",
-          "translation": "The isolated external story uses UTF-8 bytes with a NUL terminator and no BOM.",
-          "internal": "The script text remains in the BGI UTF-8 mode and is converted to UTF-16 for the text layer."
+          "source": "原始剧本使用 CP932 编码。",
+          "translation": "独立外置剧本使用无 BOM 的 UTF-8 字节，并以 NUL 字节结尾。",
+          "internal": "剧本文本保留在 BGI UTF-8 模式中，再转换为 UTF-16 供文本层使用。"
         },
-        "decoder": "The final BGI text path validates a complete UTF-8 string before the legacy CP932 conversion. The original-resource path remains unchanged.",
+        "decoder": "最终 BGI 文本路径会先验证完整 UTF-8 字符串，再进入旧的 CP932 转换分支。原资源路径保持不变。",
         "length": {
-          "input": "Script text is NUL-terminated and addressed by byte offsets. The isolated preview relocates both references for each changed line.",
-          "internal": "The final preview verified the changed UTF-8 line after relocation and the following original line after restart.",
-          "measure": "Measurement was checked with the same selected font used for drawing.",
-          "draw": "Wide text conversion and glyph drawing were checked in the opening scene, history, quick save and load, and mixed CJK text."
+          "input": "剧本文本以 NUL 结尾，并按字节偏移寻址。独立预览会为每一条变更行重定位两处引用。",
+          "internal": "最终预览确认重启后变更的 UTF-8 行，以及紧随其后的原始行。",
+          "measure": "使用实际绘制时选中的同一字体检查测量结果。",
+          "draw": "在开场、历史、快速存取档和中日韩混排文本中检查宽字符转换与字形绘制。"
         },
-        "font": "System font enumeration and per-glyph fallback remain available for the UTF-8 build. The selected family is reused for measurement and drawing.",
-        "draw": "Wide text conversion, measurement, and glyph drawing were checked in the opening scene, history, quick save and load, and mixed CJK text.",
-        "patch_method": "The final executable removes the embedded ten-line sample and fixed opening override. Editable test text is loaded only by the isolated preview copy."
+        "font": "UTF-8 版本仍支持系统字体枚举和逐字形回退。测量和绘制复用同一字体族。",
+        "draw": "在开场、历史、快速存取档和中日韩混排文本中检查宽字符转换、测量与字形绘制。",
+        "patch_method": "最终可执行文件已移除内置十句样本和固定开场覆盖。可编辑测试文本只由独立预览副本加载。"
       },
       "adapter": {
-        "summary": "Keep the BGI UTF-8 text path, preserve the legacy CP932 branch, and keep font selection and glyph fallback fixes version-scoped.",
-        "scope": "Verified for the registered final UTF-8 build and its original-resource and isolated external-preview opening routes.",
-        "trigger": "Use only after matching the final executable fingerprint, UTF-8 mode, script layout, and the first decoder boundary.",
+        "summary": "保留 BGI UTF-8 文本路径和旧 CP932 分支，字体选择与字形回退修复仅适用于已核对的版本。",
+        "scope": "已在登记的最终 UTF-8 版本，以及原资源和独立外置预览的开场路线中验证。",
+        "trigger": "只有在匹配最终可执行文件指纹、UTF-8 模式、脚本布局和首个解码边界后才可复用。",
         "route": [
           {
-            "stage": "decoder",
-            "observation": "The final build preserves valid UTF-8 input and falls back to the original CP932 path for other script data.",
-            "change": "Validate the complete string before the legacy conversion and retain the original allocation contract."
+            "stage": "解码",
+            "observation": "最终构建保留有效 UTF-8 输入，对其他剧本数据回退到原始 CP932 路径。",
+            "change": "在旧转换前验证完整字符串，并保留原有分配约定。"
           },
           {
-            "stage": "external-text",
-            "observation": "The test script is independent from the shipped executable. Only the isolated copy receives the temporary external story.",
-            "change": "Load the editable UTF-8 file in the preview tool, protect an existing temporary story, and remove only the file created by that run."
+            "stage": "外置文本",
+            "observation": "测试剧本独立于正式可执行文件。只有独立副本会接收临时外置剧本。",
+            "change": "由预览工具加载可编辑的 UTF-8 文件，保护已有临时剧本，并且只删除本次运行创建的文件。"
           },
           {
-            "stage": "font",
-            "observation": "The UTF-8 build keeps the system font inventory and per-glyph fallback route.",
-            "change": "Use the selected family consistently for measurement and drawing and keep the route bound to the registered build."
+            "stage": "字体",
+            "observation": "UTF-8 版本保留系统字体清单和逐字形回退路径。",
+            "change": "测量和绘制统一使用选定字体族，并将该路径绑定到已登记的版本。"
           }
         ],
         "reuse_conditions": [
-          "Match the final executable SHA-256 and verify the same BGI UTF-8 decoder boundary.",
-          "Verify the external story format and the target machine font inventory before reuse."
+          "匹配最终可执行文件 SHA-256，并核对相同的 BGI UTF-8 解码边界。",
+          "复用前确认外置剧本格式和目标系统的字体清单。"
         ],
         "manual_steps": [
-          "Run the original-resource route first and compare the opening text and title.",
-          "In an isolated copy, edit one external line, restart, verify the changed line and the following original line, then confirm history and normal exit.",
-          "Scan the final executable for the sample text, sample path, and fixed-opening replacement call before release."
+          "先运行原资源路线，比较开场文本和标题。",
+          "在独立副本中编辑一条外置文本，重启后确认变更行和紧随其后的原始行，再确认历史与正常退出。",
+          "发布前扫描最终可执行文件，确认没有样本文本、样本路径或固定开场替换调用。"
         ]
       },
       "validation": [
         {
-          "case": "Original-resource startup and opening text",
+          "case": "原资源启动与开场文本",
           "status": "passed",
           "evidence": "evidence-0003"
         },
         {
-          "case": "Original-resource history and normal exit",
+          "case": "原资源历史与正常退出",
           "status": "passed",
           "evidence": "evidence-0004"
         },
         {
-          "case": "External UTF-8 one-line replacement in an isolated copy",
+          "case": "独立副本中的外置 UTF-8 单行替换",
           "status": "passed",
           "evidence": "evidence-0005"
         },
         {
-          "case": "Unchanged eleventh line returns to original Japanese",
+          "case": "未修改的第十一句恢复为原始日文",
           "status": "passed",
           "evidence": "evidence-0006"
         },
         {
-          "case": "External story history and normal exit",
+          "case": "外置剧本历史与正常退出",
           "status": "passed",
           "evidence": "evidence-0007"
         },
         {
-          "case": "Final binary sample scan and temporary-file cleanup",
+          "case": "最终二进制样本扫描与临时文件清理",
           "status": "passed",
           "evidence": "evidence-0008"
         },
         {
-          "case": "Window title and UTF-8 font regression",
+          "case": "窗口标题与 UTF-8 字体回归",
           "status": "passed",
           "evidence": "evidence-0009"
         }
       ],
       "limitations": [
-        "The external preview covers the first ten lines only. The eleventh line and later content remain from the original script.",
-        "The runtime regression covers the opening route, history, normal exit, quick save and load, and font handling. It does not cover every route, every font installed on other systems, or non-BMP text.",
-        "The temporary external story is an isolated test artifact and is not an automatic loader in the shipped game directory."
+        "外置预览仅覆盖开场前十句，第十一句及后续内容仍来自原始剧本。",
+        "运行时回归覆盖开场路线、历史、正常退出、快速存取档和字体处理。未覆盖所有路线、其他系统上的所有字体或非 BMP 字符。",
+        "临时外置剧本仅为独立测试产物，正式游戏目录不会自动加载它。"
       ],
       "failure_boundaries": [
-        "An external story must follow the opening script format and the tested line count. Lines outside the preview range keep the original script.",
-        "The game keeps its existing single-instance behavior. A second process can be blocked before reaching the title page.",
-        "A forced termination can leave a temporary story. The preview tool preserves an existing file and only removes a file it created when its contents still match."
+        "外置剧本必须符合开场脚本格式和已测试的行数，预览范围之外的行保留原始剧本。",
+        "游戏保留原有单实例行为，第二个进程可能在到达标题页前被阻止。",
+        "强制终止可能留下临时剧本。预览工具会保护已有文件，并且只在内容仍与本次创建内容一致时删除本次创建的文件。"
       ],
       "evidence": [
         {
@@ -1133,7 +1133,7 @@
         }
       ],
       "sources": [],
-      "notes": "The shipped UTF-8 executable contains no test dialogue and no fixed opening override. Editable test text, preview entry, screenshots, and the temporary external story are confined to an isolated copy. The original executable is retained separately and was not modified."
+      "notes": "正式 UTF-8 可执行文件不包含测试台词，也没有固定开场覆盖。可编辑测试文本、预览入口、截图和临时外置剧本只存在于独立副本中。原始可执行文件单独保留，未被修改。"
     }
   ]
 }
