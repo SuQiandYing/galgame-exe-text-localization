@@ -971,6 +971,246 @@
       ],
       "sources": [],
       "notes": "实际绘制所用的家族可能与存储的选择不同。对照相同页面和正文检查，区分可读性回退与用户主动更换字体。"
+    },
+    {
+      "record_schema": "runtime-experience-v2",
+      "record_id": "bgi-mofmof-wonderful-days-cf831213-2026-12-25-d66956998461",
+      "status": "verified",
+      "result": "success",
+      "engine": "BGI",
+      "game_title": "恋と魔法のティーパーティー -mofmof wonderful days- 体験版",
+      "engine_version": "1.689.3",
+      "architecture": "x64",
+      "verified_at": "2026-12-25",
+      "recorded_at": "2026-12-25T14:35:19Z",
+      "target_files": [
+        {
+          "path": "target-0001",
+          "role": "主程序",
+          "sha256": "0ebdcd6bdb939012bd2b9e6bf8e13aa7672ab2fc5792d0677bcbdde389bf45b0"
+        }
+      ],
+      "runtime": {
+        "encoding": {
+          "source": "首章编译脚本使用 CP932 正文及说话人字符串。",
+          "translation": "以 NUL 结束的无 BOM UTF-8 字节串。",
+          "internal": "脚本转换后为 UTF-8，模式 1 的正文层使用代码页 65001 转成 UTF-16。"
+        },
+        "decoder": "主程序 RVA 0xEA9F3 取得解压脚本。0xED5E3 调用 0xF8820 固定按 CP932 转码，导致原来已是 UTF-8 的输入损坏。0x73E30 经 0xFA070 转入宽字符正文。",
+        "length": {
+          "input": "编译脚本以字节偏移寻址，字符串以 NUL 截止。变长时同步修改同句的两处引用。",
+          "internal": "MultiByteToWideChar 的输入长度为负一。长句正文 183 字节，追加全角缩进后 186 字节，返回 63 个 UTF-16 码元，含终止符。",
+          "measure": "GetCharABCWidthsFloatW 的起止码相同，GetTextExtentPoint32W 的样本长度为一个 UTF-16 码元。",
+          "draw": "本次 BMP 样本的 TextOutW 长度为一个 UTF-16 码元。"
+        },
+        "font": "EnumFontFamiliesExW 的三个调用点为 RVA 0x6B81C、0x6B941、0x6BA7D。开篇与所测设置页未触发列表。仅在 0x6AF8B 将 Meiryo 请求改为 Noto Sans SC，字符集 134。实测所选字体覆盖首章正文、人名及十句样本的 1413 个不同字符。",
+        "draw": "0x6A341 调用 TextOutW，0x6A35B 与 0x6ABD5 取得字符 ABC 宽度和文本尺寸。简体汉字与音符的采样宽度均为 168 像素。",
+        "patch_method": "独立 x64 构建，仅在指定脚本转换指令严格校验完整 UTF-8 字符串。有效时保留字节，否则调用原 CP932 路径。按原始脚本长度及指纹在内存中等位写入十句示例，修改过的剧本跳过示例。"
+      },
+      "adapter": {
+        "summary": "保留引擎已有 UTF-8 正文模式，在上游脚本转换处区分 UTF-8 与旧编码，再验证实际字体、测宽、绘制及读档。",
+        "scope": "仅适用于所登记体验版主程序指纹和已验证的正文指令。",
+        "trigger": "同一句合法 UTF-8 输入在强制 CP932 转码后首次变化，正文层已经处于模式 1。",
+        "route": [
+          {
+            "stage": "decoder",
+            "observation": "原版同一中文样本在强制转换后变成乱码。",
+            "change": "在该调用点按整串严格校验 UTF-8。保留旧编码分支和原有分配约定。"
+          },
+          {
+            "stage": "length",
+            "observation": "首章正文使用两处相对字节偏移，长句另有缩进和末尾终止符。",
+            "change": "外置测试使用追加字符串并重定位双引用，内置样本保持原偏移。"
+          },
+          {
+            "stage": "font",
+            "observation": "原字体缺少部分简体汉字，另一个候选字体缺少原文音符。",
+            "change": "通过系统字形检查选择覆盖完整样本的字体，核对实际设备上下文中的字体及字符宽度。"
+          }
+        ],
+        "reuse_conditions": [
+          "复核主程序指纹、转换指令和正文模式。重新检查目标脚本是否有同时可按两种编码解释的非 ASCII 文本。",
+          "确认目标机器存在所选字体，并核实当前字体创建请求和实际使用的字形。"
+        ],
+        "manual_steps": [
+          "先用同一条译文对照转换前后字节及最终宽字符。",
+          "用原资源和外置剧本分开测试，核对回看、旧编码续接、快速存读档和普通重启。"
+        ]
+      },
+      "validation": [
+        {
+          "case": "无外置剧本普通启动并显示首句中文",
+          "status": "passed",
+          "evidence": "evidence-0005"
+        },
+        {
+          "case": "普通启动中文回看",
+          "status": "passed",
+          "evidence": "evidence-0006"
+        },
+        {
+          "case": "内置中文长句",
+          "status": "passed",
+          "evidence": "evidence-0007"
+        },
+        {
+          "case": "第十一句恢复日文",
+          "status": "passed",
+          "evidence": "evidence-0008"
+        },
+        {
+          "case": "外置 UTF-8 中文与原版故障输入对照",
+          "status": "passed",
+          "evidence": "evidence-0009"
+        },
+        {
+          "case": "长句换行和回看",
+          "status": "passed",
+          "evidence": "evidence-0010"
+        },
+        {
+          "case": "原编码日文及音符",
+          "status": "passed",
+          "evidence": "evidence-0011"
+        },
+        {
+          "case": "中文日文英文混排与音符",
+          "status": "passed",
+          "evidence": "evidence-0012"
+        },
+        {
+          "case": "注音与简体正文",
+          "status": "passed",
+          "evidence": "evidence-0013"
+        },
+        {
+          "case": "快速读档恢复原句",
+          "status": "passed",
+          "evidence": "evidence-0014"
+        },
+        {
+          "case": "读档后继续推进",
+          "status": "passed",
+          "evidence": "evidence-0015"
+        },
+        {
+          "case": "设置页返回正文",
+          "status": "passed",
+          "evidence": "evidence-0016"
+        },
+        {
+          "case": "启动和读档前后正文像素核对及转换样本核对",
+          "status": "passed",
+          "evidence": "evidence-0017"
+        },
+        {
+          "case": "脚本扫描及字形覆盖检查",
+          "status": "passed",
+          "evidence": "evidence-0018"
+        }
+      ],
+      "limitations": [
+        "首章静态核对 2308 条正文和 12 个不同的非空说话人字符串。实际播放原资源开头十一句和独立外置试样六句，内置中文仅前十句。",
+        "未验证全剧情、游戏内选字、其他机器的字体回退、非 BMP 字符及跨版本存档。"
+      ],
+      "failure_boundaries": [
+        "首章样本未检出同时符合 UTF-8 的非 ASCII 原文。其他输入若同时符合两种编码会优先按 UTF-8 读取。",
+        "外置输入仍须符合编译脚本格式。原有单实例检查会阻止第二个实例正常进入标题页。"
+      ],
+      "evidence": [
+        {
+          "kind": "runtime-trace",
+          "path": "evidence-0001",
+          "sha256": "c49da9bd01e8f8ca8ff104dc2b3898399d4095c96b4f62ac37862c711dbff982"
+        },
+        {
+          "kind": "runtime-trace",
+          "path": "evidence-0002",
+          "sha256": "cb8abf828b307ed327c8ca69cfc3a56a75632dfefd5ac8440244f16d22f112cd"
+        },
+        {
+          "kind": "runtime-trace",
+          "path": "evidence-0003",
+          "sha256": "03f74b31de733e3c2425f5d701bdf8465b2c44d2b312b89896bef7f72fe348af"
+        },
+        {
+          "kind": "runtime-trace",
+          "path": "evidence-0004",
+          "sha256": "8a707b2c30e1527afb84a8f3e901bd390ecd61d348e4b0daf85485dabb52b014"
+        },
+        {
+          "kind": "game-regression",
+          "path": "evidence-0005",
+          "sha256": "edc3bbbf959fd39fa68c1fb7c36c773be78d7558439d9f664be90b2f6988a383"
+        },
+        {
+          "kind": "game-regression",
+          "path": "evidence-0006",
+          "sha256": "6259177a7ce9c27168b70b91a9124f74fe2b3b856b8e9c0644995d54486e5b4a"
+        },
+        {
+          "kind": "game-regression",
+          "path": "evidence-0007",
+          "sha256": "a8778c992f26e0e0d6a8d29288b0339f938e5d503ffb80df988f6eb90b68c6a8"
+        },
+        {
+          "kind": "game-regression",
+          "path": "evidence-0008",
+          "sha256": "e5707ad9b5b25140034b2bea5d153fed1fe8a59f03989d33eea69b6bf3782924"
+        },
+        {
+          "kind": "game-regression",
+          "path": "evidence-0009",
+          "sha256": "1349caf92aa9451e0319d231eda9a139c321d9ac8df6af9ba040998d1a01ad5b"
+        },
+        {
+          "kind": "game-regression",
+          "path": "evidence-0010",
+          "sha256": "879b872eb07acb973ceddeed488b1785677acefaa48ab200045157cb1b2335ec"
+        },
+        {
+          "kind": "game-regression",
+          "path": "evidence-0011",
+          "sha256": "ed8dee8f1d9eac4d26678e439579c6c3151d8cf392b28733c15a86629eb1d9b3"
+        },
+        {
+          "kind": "game-regression",
+          "path": "evidence-0012",
+          "sha256": "f738e1d459e9c1c9763109010ca50ebb9faf4722ca7bb2e492a0d9759fcc4d48"
+        },
+        {
+          "kind": "game-regression",
+          "path": "evidence-0013",
+          "sha256": "e9688a2f148a442d332c49f7ffd691a0cecb73f613c7209432c7e6f20a145dd9"
+        },
+        {
+          "kind": "game-regression",
+          "path": "evidence-0014",
+          "sha256": "954293e30bc0cf176da2316b53cff02ead37e5594bd42f5b1a39fb946cb490c4"
+        },
+        {
+          "kind": "game-regression",
+          "path": "evidence-0015",
+          "sha256": "cc0deb5693d0a9cb3dd0c43259a9559df720e8ee548a26202869b90b3696082b"
+        },
+        {
+          "kind": "game-regression",
+          "path": "evidence-0016",
+          "sha256": "cc0deb5693d0a9cb3dd0c43259a9559df720e8ee548a26202869b90b3696082b"
+        },
+        {
+          "kind": "game-regression",
+          "path": "evidence-0017",
+          "sha256": "b011df4875539e07e0000d59beb700a7a45131474b979a877542c4f086cafbab"
+        },
+        {
+          "kind": "game-regression",
+          "path": "evidence-0018",
+          "sha256": "bcedf03aaa834123024791e58eb2973e2045ad8c970cc4c3d7ba47b8dc715b22"
+        }
+      ],
+      "sources": [],
+      "notes": "在独立目录的私有桌面验证。普通启动不带额外参数，正常退出。原版与独立构建保留相同的存档标识。"
     }
   ]
 }
