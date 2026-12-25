@@ -25,7 +25,10 @@
 | YU-RIS | YPF、YSTB、YBN 或内嵌字符表 | [YU-RIS 实现](../implementation-notes/yuris-kernel.md) 与 [表和字体案例](../runtime-cases/yuris-table-and-font.md) | YBN/YSTB 字符边界、CP932 tunnel、字符表、测宽和字体 | YPF/YSTB 结构、密钥和表候选 | 目标 YU-RIS 代际、表版本和 draw 路径 |
 | LiveMaker / RealLive / ONScripter | LSB、TXT、ONS 脚本或对应 VM | [LiveMaker 路线](../implementation-notes/livemaker-cp932-jis-font.md)、[RealLive](../implementation-notes/reallive.md) 和 [ONScripter](../implementation-notes/onscripter-en.md) | VM 字符串、CP932 边界、JIS 字体、测宽和历史路径 | 脚本记录、控制码和写回候选 | 各项目版本的 VM、字体和布局实现 |
 | NScripter2 公开实现 | basic.utf8_flag、encoding.ansi_to_utf8、encoding.utf8_to_utf16、font.put | [NScripter2 运行时参照](../implementation-notes/nscripter2.md) | 文件转换、UTF-16 长度、逐字符步进、Ruby、换行和字体对象 | 00.txt 至 99.txt 的读取和脚本输入样本 | 固定提交的 Lua 层，商业构建仍需独立验证 |
-| QLIE / Entis GLS / Artemis | PACK、CSX、AST、Lua 或解密后 XML | [传统路线](../implementation-notes/legacy-engine-routing.md) 与 [项目补充路线](README.md) | 资源返回点到内部文本对象，再到 decoder、layout 和 glyph | 容器、区段、AST 文本块和写回结构 | 版本、资源加载顺序和原生模块 |
+| FVP | 0x0E 字符串、对白调用和已读偏移 | [短引用与排版展开](../utf8-workflow.md) | 脚本内存、标点表、正文、字体标签和绘制 | 原始指令长度、键和短记录 | 标记冲突、旧档和选字菜单 |
+| QLIE | 按路径分行、Delphi 字符串、字形缓存 | [双字节映射和 VCL](supplemental/qlie.md) | 两处步进、缓存未命中、绘制、窗体属性与事件 | 原始行号、前缀和字码占用 | 字典、字体槽、标题刷新和按钮动作 |
+| Artemis | 配置、场景、行标签表和回看层 | [原生模式与首层初始化](supplemental/artemis.md) | 模式传递、字符步进、宽字形和 advance | 外置优先级、脚本与场景索引 | 引擎版本、构造时机和读档重建 |
+| Entis GLS | CSX、脚本流和内部文本对象 | [传统路线](../implementation-notes/legacy-engine-routing.md) 与 [项目补充路线](supplemental/entis-gls.md) | 资源返回点到内部文本对象，再到 decoder、layout 和 glyph | 容器、区段和写回结构 | 版本、资源加载顺序和原生模块 |
 | MAGES / 5pb / System-NNN | SCX、SC3、NNN、SPT 或字符串表 | [MAGES 补充路线](supplemental/mages.md) 与 [System-NNN](../implementation-notes/systemnnn-tools.md) | token 字符表、字符串表偏移、控制码、测宽和绘制 | token、字符串表、索引和重定位 | 目标版本的字符表、表项和 renderer |
 | Unity Mono / IL2CPP | UnityPlayer、GameAssembly、global-metadata、TMP | [Unity 运行时诊断](supplemental/unity-runtime-diagnostics.md) | C# UTF-16 到 UI/TMP 的边界、native plugin、Font Asset 和 atlas | Localization、AssetBundle、Addressables 和字体资产 | Unity 版本、程序集或 metadata、场景生命周期 |
 | Unreal Engine | FText、String Table、locres、Slate、UMG 或 Pak | [Unreal Engine](supplemental/unreal-engine.md) | FText 到 Slate/UMG、字体 asset、Culture 和布局 | locres、Pak、DataTable、蓝图和字体资产 | 目标项目构建、Culture 和 Slate 路径 |

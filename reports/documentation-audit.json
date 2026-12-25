@@ -1,6 +1,6 @@
 {
   "format": "documentation-audit-v1",
-  "generated_at": "2026-12-24T20:12:19Z",
+  "generated_at": "2026-12-25T15:59:12Z",
   "page_count": 71,
   "issue_count": 0,
   "groups": [
@@ -616,7 +616,7 @@
         {
           "file": "references/engine-routes/supplemental/qlie.md",
           "layer": "项目型运行时路线",
-          "title": "QLIE",
+          "title": "QLIE 文本、字体与原生窗口",
           "has_scope": true,
           "has_runtime_observation": true,
           "has_input_boundary": true,

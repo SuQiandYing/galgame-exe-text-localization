@@ -9,8 +9,8 @@
   "runtime_patch_name_routes": 25,
   "runtime_patch_name_pages": 22,
   "runtime_patch_case_name_links": 25,
-  "runtime_experience_records": 2,
-  "runtime_experience_adapters": 2,
+  "runtime_experience_records": 6,
+  "runtime_experience_adapters": 4,
   "runtime_observations": 0,
   "source_notes": 208,
   "available_sources": 208,
@@ -24,6 +24,6 @@
   "source_files": 2,
   "raw_source_files": 0,
   "forbidden_directories": 0,
-  "local_links": 904,
+  "local_links": 967,
   "supplemental_pages": 19
 }

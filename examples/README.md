@@ -33,3 +33,15 @@ win32_encoding_harness.py 是一个自包含的 Python 3 测试，使用 ctypes 
 2026-12-21 在当前 Windows 主机上运行结果为 status: pass。样本的 CP932、CP936、UTF-8 字节长度分别为 8、8、18，GDI 测得三组文字宽度为 96、96、144 像素。终端输出采用 ASCII JSON 转义，避免终端代码页干扰结果阅读。
 
 测试证明的是 Windows API 和当前字体环境的行为。它不证明某个商业游戏的私有解析器、字节步进、字体 atlas 或 EXE 版本可以直接使用这些 API。
+
+## 字体枚举对照
+
+在运行游戏的 Windows 账户下，从技能根目录执行。输出包含本机字体名，保存在本地证据目录。
+
+    python -B examples/win32_encoding_harness.py --fonts
+
+脚本创建与屏幕兼容的内存 DC，用空家族名分别查询三种字符集，按横排家族名去重。顶层的 `default`、`shiftjis`、`gb2312` 是各次枚举的数量。`families` 按通用枚举顺序列出每个家族的筛选命中情况和 TrueType 标志。按名称集合对照游戏列表，核实进程私有字体、渲染后端和引擎的二次过滤。
+
+- `family` 是枚举名，`actual` 和 `charset` 取自用该名称创建并选入 DC 的字体。用这两项定位别名、系统替换和符号字体。
+- `cp932_bytes`、`cp936_bytes` 按 Win32 严格往返计算，无法无损表示时为 `null`。`utf8_bytes` 和 `utf16_units` 分别记录字节数和码元数。四项均另加 1 才能存下终止零。
+- `missing_label_units` 列出字体绘制自己名字时缺失的 UTF-16 单元。空列表也要看 `symbol`。符号字体可以为字母返回有效的图标字形。按[字体选择流程](../references/binary-and-font.md)在实际游戏复查名称、选中栏和正文。

@@ -8,6 +8,10 @@
 
 | 观察到的现象 | 先处理 |
 |---|---|
+| 旧引擎需读取 UTF-8 剧本或可编辑的外置译文 | [原生模式、解释器改造、FVP 短引用与 QLIE 字码映射](references/utf8-workflow.md) |
+| Artemis 正文正常，标签或回看错误 | [标签表和首个文本层的初始化顺序](references/engine-routes/supplemental/artemis.md) |
+| GBK 或 UTF-8 版字体少、字体名变图标或选中无效 | [运行 Win32 枚举对照](examples/README.md#字体枚举对照)，[核对游戏实际字体和回退](references/binary-and-font.md) |
+| QLIE 的旧档、字体、标题或退出框异常 | [逐项核验字典、缓存、VCL 窗体、动态赋值与按钮动作](references/engine-routes/supplemental/qlie.md) |
 | 文件缺少预期译文，或程序没有读取译文文件 | 输入资源或程序读取路径 |
 | 进程收到正确字节，转换结果乱码或变问号 | EXE/DLL 的代码页、decoder 和转换调用 |
 | 字符正确，长句截断或控制码后错乱 | 字符步进、长度和字符串边界 |

@@ -1,9 +1,11 @@
 from __future__ import annotations
 
+import argparse
 import ctypes
 import json
 import sys
 from ctypes import wintypes
+from typing import TypedDict
 
 if sys.platform != "win32":
     raise SystemExit("This harness requires Windows")
@@ -17,6 +19,33 @@ CP_UTF8 = 65001
 MB_ERR_INVALID_CHARS = 0x00000008
 WC_NO_BEST_FIT_CHARS = 0x00000400
 WC_ERR_INVALID_CHARS = 0x00000080
+DEFAULT_CHARSET = 1
+SYMBOL_CHARSET = 2
+SHIFTJIS_CHARSET = 128
+GB2312_CHARSET = 134
+TRUETYPE_FONTTYPE = 4
+LF_FACESIZE = 32
+
+
+class LOGFONTW(ctypes.Structure):
+    _fields_ = [
+        ("lfHeight", wintypes.LONG), ("lfWidth", wintypes.LONG),
+        ("lfEscapement", wintypes.LONG), ("lfOrientation", wintypes.LONG),
+        ("lfWeight", wintypes.LONG), ("lfItalic", ctypes.c_ubyte),
+        ("lfUnderline", ctypes.c_ubyte), ("lfStrikeOut", ctypes.c_ubyte),
+        ("lfCharSet", ctypes.c_ubyte), ("lfOutPrecision", ctypes.c_ubyte),
+        ("lfClipPrecision", ctypes.c_ubyte), ("lfQuality", ctypes.c_ubyte),
+        ("lfPitchAndFamily", ctypes.c_ubyte), ("lfFaceName", wintypes.WCHAR * LF_FACESIZE),
+    ]
+
+
+FontCallback = ctypes.WINFUNCTYPE(
+    ctypes.c_int, ctypes.POINTER(LOGFONTW), ctypes.c_void_p, wintypes.DWORD, wintypes.LPARAM
+)
+gdi32.EnumFontFamiliesExW.argtypes = [wintypes.HDC, ctypes.POINTER(LOGFONTW), FontCallback, wintypes.LPARAM, wintypes.DWORD]
+gdi32.EnumFontFamiliesExW.restype = ctypes.c_int
+gdi32.GetTextCharset.argtypes = [wintypes.HDC]
+gdi32.GetTextCharset.restype = ctypes.c_int
 
 kernel32.MultiByteToWideChar.argtypes = [wintypes.UINT, wintypes.DWORD, ctypes.c_char_p, ctypes.c_int, wintypes.LPWSTR, ctypes.c_int]
 kernel32.MultiByteToWideChar.restype = ctypes.c_int
@@ -82,16 +111,30 @@ def utf16_units(text: str) -> int:
     return len(text.encode("utf-16-le")) // 2
 
 
-def measure_gdi(text: str) -> dict[str, int | str]:
+class Measurement(TypedDict):
+    text: str
+    font_face: str
+    glyph_count: int
+    utf16_units: int
+    width: int
+    height: int
+
+
+def probe_gdi(text: str, family: str) -> tuple[Measurement, int, list[str]]:
     dc = gdi32.CreateCompatibleDC(None)
     if not dc:
         raise win_error("CreateCompatibleDC")
-    font = gdi32.CreateFontW(-24, 0, 0, 0, 400, 0, 0, 0, 1, 0, 0, 4, 0, "Microsoft YaHei")
+    font = gdi32.CreateFontW(-24, 0, 0, 0, 400, 0, 0, 0, DEFAULT_CHARSET, 0, 0, 4, 0, family)
     if not font:
         gdi32.DeleteDC(dc)
-        raise win_error("CreateFontW")
+        raise RuntimeError(f"CreateFontW failed for {family!r}")
     old = gdi32.SelectObject(dc, font)
     try:
+        if not old:
+            raise win_error("SelectObject")
+        charset = gdi32.GetTextCharset(dc)
+        if charset == DEFAULT_CHARSET:
+            raise RuntimeError(f"GetTextCharset could not identify the charset for {family!r}")
         face_buffer = ctypes.create_unicode_buffer(128)
         face_length = gdi32.GetTextFaceW(dc, len(face_buffer), face_buffer)
         if face_length <= 0:
@@ -102,19 +145,98 @@ def measure_gdi(text: str) -> dict[str, int | str]:
         glyph_count = gdi32.GetGlyphIndicesW(dc, text, units, glyphs, 0x0001)
         if glyph_count == 0xFFFFFFFF or glyph_count != units:
             raise win_error("GetGlyphIndicesW")
-        missing = [f"U+{ord(character):04X}" for character, glyph in zip(text, glyphs) if glyph == 0xFFFF]
-        if missing:
-            raise ValueError(f"Font {face_buffer.value!r} lacks glyphs {missing!r}")
+        code_units = (wintypes.WORD * units).from_buffer_copy(text.encode("utf-16-le"))
+        missing = [f"U+{unit:04X}" for unit, glyph in zip(code_units, glyphs) if glyph == 0xFFFF]
         if not gdi32.GetTextExtentPoint32W(dc, text, units, ctypes.byref(size)):
             raise win_error("GetTextExtentPoint32W")
-        return {"text": text, "font_face": face_buffer.value, "glyph_count": glyph_count, "utf16_units": units, "width": size.cx, "height": size.cy}
+        measurement: Measurement = {
+            "text": text,
+            "font_face": face_buffer.value,
+            "glyph_count": glyph_count,
+            "utf16_units": units,
+            "width": size.cx,
+            "height": size.cy,
+        }
+        return measurement, charset, missing
     finally:
-        gdi32.SelectObject(dc, old)
+        if old:
+            gdi32.SelectObject(dc, old)
         gdi32.DeleteObject(font)
         gdi32.DeleteDC(dc)
 
 
+def measure_gdi(text: str) -> Measurement:
+    result, charset, missing = probe_gdi(text, "Microsoft YaHei")
+    if missing:
+        raise ValueError(f"Font {result['font_face']!r} lacks glyphs {missing!r}")
+    if charset == SYMBOL_CHARSET:
+        raise ValueError("A symbol font was selected for ordinary text")
+    return result
+
+
+def enumerate_families(dc: int, charset: int) -> dict[str, int]:
+    families: dict[str, int] = {}
+
+    @FontCallback
+    def collect(font, metrics, font_type, data):
+        name = font.contents.lfFaceName
+        if name and not name.startswith("@"):
+            families[name] = families.get(name, 0) | font_type
+        return 1
+
+    query = LOGFONTW()
+    query.lfCharSet = charset
+    gdi32.EnumFontFamiliesExW(dc, ctypes.byref(query), collect, 0, 0)
+    return families
+
+
+def name_bytes(name: str, code_page: int) -> int | None:
+    try:
+        raw = encode(code_page, name)
+    except ValueError:
+        return None
+    return len(raw) if decode(code_page, raw) == name else None
+
+
+def font_inventory() -> dict[str, object]:
+    dc = gdi32.CreateCompatibleDC(None)
+    if not dc:
+        raise win_error("CreateCompatibleDC")
+    try:
+        families = enumerate_families(dc, DEFAULT_CHARSET)
+        japanese = enumerate_families(dc, SHIFTJIS_CHARSET)
+        chinese = enumerate_families(dc, GB2312_CHARSET)
+    finally:
+        gdi32.DeleteDC(dc)
+    if not families:
+        raise RuntimeError("EnumFontFamiliesExW returned no horizontal families")
+
+    rows = []
+    for name, font_type in families.items():
+        measured, charset, missing = probe_gdi(name, name)
+        rows.append({
+            "family": name,
+            "actual": measured["font_face"],
+            "charset": charset,
+            "symbol": charset == SYMBOL_CHARSET,
+            "truetype": bool(font_type & TRUETYPE_FONTTYPE),
+            "shiftjis": name in japanese,
+            "gb2312": name in chinese,
+            "cp932_bytes": name_bytes(name, CP932),
+            "cp936_bytes": name_bytes(name, CP936),
+            "utf8_bytes": len(name.encode("utf-8")),
+            "utf16_units": measured["utf16_units"],
+            "missing_label_units": missing,
+        })
+    return {"default": len(families), "shiftjis": len(japanese), "gb2312": len(chinese), "families": rows}
+
+
 def main() -> None:
+    parser = argparse.ArgumentParser(description="Inspect Win32 text conversion and GDI fonts.")
+    parser.add_argument("--fonts", action="store_true", help="list horizontal families and probe their own labels")
+    if parser.parse_args().fonts:
+        print(json.dumps(font_inventory(), ensure_ascii=True, indent=2))
+        return
     japanese = "かな漢字"
     chinese = "简体中文"
     mixed = "日本語／中文"

@@ -12,6 +12,11 @@
 
 | 观察到的现象 | 先核对 | 需要时再读 |
 |---|---|---|
+| 要把 CP932 剧本接到 UTF-8 译文 | 记录键、原偏移、VM 步进和存档引用 | [UTF-8 制作流程](../utf8-workflow.md) |
+| 正文正常，回看或标签错误 | 原生模式的设置时机、独立标签解析和读档重建 | [Artemis 启动顺序](../engine-routes/supplemental/artemis.md) |
+| 个别字体名变成箭头或图标 | 名称字符串、符号字符集、选入 DC 的实际字体 | [符号字体的名称绘制](../binary-and-font.md#名称变图标时怎样处理) |
+| 选字列表少、滚动即报错或选字后正文不变 | 字体名来源、二次过滤、最终选入的字体和缓存 | [GBK 与 UTF-8 字体选择](../binary-and-font.md) |
+| QLIE 字体框、标题、退出框乱码或动作不符 | 资源字段、运行时最后一次赋值和事件绑定 | [QLIE 窗口核验](../engine-routes/supplemental/qlie.md) |
 | 源文件或加载缓冲区里已经没有预期译文 | 翻译数据、资源替换和目标程序是否读到新文件 | [输入来源调查](../input-layer/README.md) |
 | 字节正确，显示成乱码、问号或替代符 | code page、decoder flags、转换结果和错误返回值 | [编码改动决策](../exe-encoding-change.md) |
 | 中文从字符中间截断或长句错乱 | DBCS/UTF-8/UTF-16 步进、长度单位、NUL 和控制码 | [调用追踪](../runtime-branch-tracing.md) |
