@@ -534,6 +534,239 @@
       ],
       "sources": [],
       "notes": "私有桌面直接启动核对窗口，另用后台输入与帧采集核对画面。运行时跟踪比对了正文与回看中的 16 组文本。"
+    },
+    {
+      "record_schema": "runtime-experience-v2",
+      "record_id": "fvp-engine-33ca87ed4a-2026-12-25-e824c07468ab",
+      "status": "verified",
+      "result": "success",
+      "engine": "FVP",
+      "game_title": "はっぴぃ☆マーガレット！",
+      "engine_version": "ver1.2 UTF-8",
+      "architecture": "x86",
+      "verified_at": "2026-12-25",
+      "recorded_at": "2026-12-25T03:01:45Z",
+      "target_files": [
+        {
+          "path": "target-0001",
+          "role": "原始日文脚本",
+          "sha256": "1d3b045b75714e6b3bb4e31618ab64a31eebf1c4beb335ae74e62a2cd5d9b3db"
+        },
+        {
+          "path": "target-0002",
+          "role": "双字节兼容版主程序",
+          "sha256": "de60ec99c8c1391041dfae6cf0a34a3f60801708ab8c811c382853eda250aa99"
+        }
+      ],
+      "runtime": {
+        "encoding": {
+          "source": "CP932 原始剧本和格式字面量",
+          "translation": "按原始正文偏移读取 UTF-8 外置译文表，支持带或不带 BOM 的输入。",
+          "internal": "原始 VM 继续使用窄字节。已翻译记录在内存中携带短索引，排版时展开成 UTF-16 基本多文种平面码元。"
+        },
+        "decoder": "0x416E75 在载入脚本后校验长度和 FNV-1a，使用 MultiByteToWideChar 严格解码 UTF-8。0x40E87C 和 0x40C87D 在构造排版文本和标点表时按索引展开译文，其他片段按 CP932 解码。",
+        "length": {
+          "input": "原始 0x0E 指令中的一字节长度含结尾零。外置译文以制表符分隔正文偏移和 UTF-8 字节，独立于该长度。",
+          "internal": "普通引用占四字节，73 条短记录的引用占两字节。译文正文含标记至多 509 个 BMP 码元，另给引号和结尾预留空间。",
+          "measure": "0x408DB7 调用 DrawTextW，长度为 1，标志 0xC00。测试中 U+3402 的矩形宽度为 77，U+00F1 为 47，均为缩放前的 GDI 数值。",
+          "draw": "0x408E63 经 0x4491D0 调用 DrawTextW，长度为 1，标志 0x800。实测与测宽使用相同码元。"
+        },
+        "font": "CreateFontA 优先选择 Microsoft YaHei。U+266A 和 U+21D2 改用 MS PGothic，两者均经过实机测宽和绘制。",
+        "draw": "0x408D62 直接写入 UTF-16 码元。GDI 字形由引擎排版并合成到 Direct3D 9 后缓冲，测试版在 Present 前采集窗口画面。",
+        "patch_method": "以双字节兼容版为构建输入，在独立主程序中添加解码代码、原始偏移表和译文指针表。使用独立存档目录。"
+      },
+      "adapter": {
+        "summary": "按原始对白偏移查 UTF-8 译文，在排版前展开短引用。原始脚本的跳转位置和已读索引沿用原偏移。",
+        "scope": "仅覆盖本作品 ver1.2 x86 的指定双字节兼容版和原始日文脚本组合，入口为主对白调用。",
+        "trigger": "先匹配两份输入的 SHA-256，再复核 VM 的 0x0E 记录、对白调用 0x36D42、排版入口和 DrawTextW 调用。",
+        "route": [
+          {
+            "stage": "input",
+            "observation": "主对白共有 37168 条。直接重排为 UTF-8 会使末段已读偏移超出上限。",
+            "change": "在载入后的内存中按原偏移放入可容纳的引用，保留每条记录的长度和全部其他字节。"
+          },
+          {
+            "stage": "decoder",
+            "observation": "VM 在正文前后追加 CP932 缩进或引号，历史记录和存档预览都经过文本层。",
+            "change": "初始化时严格解码译文，排版时按片段处理短引用和 CP932 字节。"
+          },
+          {
+            "stage": "draw",
+            "observation": "旧版字符缓冲存储打包的双字节值，无法表示混合来源的 Unicode 字符。",
+            "change": "将两个输入循环改为逐码元插入。测宽和绘制共享解码后的单码元缓冲。"
+          }
+        ],
+        "reuse_conditions": [
+          "校验原始脚本指纹、短记录集合、原始控制字节分布和主对白调用形态。",
+          "核对目标构建的字形缓冲布局、字体及窗口渲染路径。"
+        ],
+        "manual_steps": [
+          "按偏移抽查第一句、二字节短句和最后一句，核对译文指针及未修改的长度字段。",
+          "含扩展汉字、注音、自动换行和日文回退的样本需同时检查测宽、绘制、回看及存读档。"
+        ]
+      },
+      "validation": [
+        {
+          "case": "release_start_advance_exit",
+          "status": "passed",
+          "evidence": "evidence-0007"
+        },
+        {
+          "case": "utf8_dialogue",
+          "status": "passed",
+          "evidence": "evidence-0008"
+        },
+        {
+          "case": "ruby",
+          "status": "passed",
+          "evidence": "evidence-0009"
+        },
+        {
+          "case": "wrap",
+          "status": "passed",
+          "evidence": "evidence-0010"
+        },
+        {
+          "case": "history",
+          "status": "passed",
+          "evidence": "evidence-0011"
+        },
+        {
+          "case": "untranslated_japanese",
+          "status": "passed",
+          "evidence": "evidence-0012"
+        },
+        {
+          "case": "mixed_history",
+          "status": "passed",
+          "evidence": "evidence-0013"
+        },
+        {
+          "case": "slot_preview",
+          "status": "passed",
+          "evidence": "evidence-0014"
+        },
+        {
+          "case": "load_ruby",
+          "status": "passed",
+          "evidence": "evidence-0015"
+        },
+        {
+          "case": "advance_after_load",
+          "status": "passed",
+          "evidence": "evidence-0016"
+        },
+        {
+          "case": "unicode_outside_gbk",
+          "status": "passed",
+          "evidence": "evidence-0017"
+        },
+        {
+          "case": "full_table_initialization",
+          "status": "passed",
+          "evidence": "evidence-0018"
+        }
+      ],
+      "limitations": [
+        "针对主对白。人名、菜单、选项等其他资源仍沿用原始文本。",
+        "仅支持基本多文种平面。超长、重复偏移、非法编码及补充平面字符会在启动时被拒绝。实际可见字数受文本框尺寸限制。",
+        "全表验证覆盖初始化和内存记录。窗口实测覆盖序章 28 条译文、后续日文和新存档的读写。"
+      ],
+      "failure_boundaries": [],
+      "evidence": [
+        {
+          "kind": "runtime-trace",
+          "path": "evidence-0001",
+          "sha256": "02339d8b29bcb70d66977b02a3d8fc4903f2d5e1841ee6e6eeadc669d9df086c"
+        },
+        {
+          "kind": "runtime-trace",
+          "path": "evidence-0002",
+          "sha256": "07263203b9382ecadf2b4ec26200f981819a58fb6a1ac1cb77b3e79a6317e51e"
+        },
+        {
+          "kind": "binary-diff",
+          "path": "evidence-0003",
+          "sha256": "9f5d848e217d75a0e625db7a4c8cf73197240fbf684921e3ea1b4d4318e24c39"
+        },
+        {
+          "kind": "binary-diff",
+          "path": "evidence-0004",
+          "sha256": "eac1366100a752f95d3d2eb178cf663d432f0f556400129b6eb9e167e0c3db83"
+        },
+        {
+          "kind": "test-input",
+          "path": "evidence-0005",
+          "sha256": "f6947d817e35aafb269cfaee65a8b51dac7048f5d068e6fb18bf642582732de3"
+        },
+        {
+          "kind": "test-input",
+          "path": "evidence-0006",
+          "sha256": "7c16336e2aea7bf539cfcc0b51dbdfda888e5c87199c734182299a4b36957c0f"
+        },
+        {
+          "kind": "game-regression",
+          "path": "evidence-0007",
+          "sha256": "c1f3220b704a5b1b865550e5847affe3574957db39d5ce8d3bf67c6c3179a3ff"
+        },
+        {
+          "kind": "game-regression",
+          "path": "evidence-0008",
+          "sha256": "7e4c3ae0457f1e11d4614e0d4d3a221affd40f8fd92d3322c514f9f6e608ee74"
+        },
+        {
+          "kind": "game-regression",
+          "path": "evidence-0009",
+          "sha256": "2a47e04da181fe440929e161d3c08e7af2c19d6101f437cea595ac2fee78154b"
+        },
+        {
+          "kind": "game-regression",
+          "path": "evidence-0010",
+          "sha256": "259ac4b9c245938445fa02852ba3064a7f5b3586a6305d07341f367b16d9dd95"
+        },
+        {
+          "kind": "game-regression",
+          "path": "evidence-0011",
+          "sha256": "45a2dc54c6fa58093c843f55de0eaffcc8f344b52774a89ae101e92358560361"
+        },
+        {
+          "kind": "game-regression",
+          "path": "evidence-0012",
+          "sha256": "9ba6370539f4804248550805139baf29e6a1cdd5fa7ea7ef6a2e11434c598578"
+        },
+        {
+          "kind": "game-regression",
+          "path": "evidence-0013",
+          "sha256": "7e2a3c2de979f914d1e4cd4318f8c4275b959903f1151315919073bee71a0671"
+        },
+        {
+          "kind": "game-regression",
+          "path": "evidence-0014",
+          "sha256": "0e471944df6a49ef7f35c3f9274c6ffd2fcd2d9f6f09389517cc7dedf412073f"
+        },
+        {
+          "kind": "game-regression",
+          "path": "evidence-0015",
+          "sha256": "a0d20d4df230e2f40ceb3c32183edd4e24de5ec3df99c79b0563ab88e1f34caa"
+        },
+        {
+          "kind": "game-regression",
+          "path": "evidence-0016",
+          "sha256": "3317f6da67d3fc9d3a4bb5b915a35a0c41d7e51062029e12d114a1dba8db2b5b"
+        },
+        {
+          "kind": "game-regression",
+          "path": "evidence-0017",
+          "sha256": "fd218ddda723afe619aeff62c3125afac30d08cf80eed686fa490971b35b6b66"
+        },
+        {
+          "kind": "game-regression",
+          "path": "evidence-0018",
+          "sha256": "f27ef381aed1e6f94a8c385c37c2fe3267311919427fa98cf76549ac87d79d0d"
+        }
+      ],
+      "sources": [],
+      "notes": "在隔离目录验证。读档后注音句及随后一句的正文区域与保存前对应帧逐像素一致。发布版通过键盘进入序章并正常退出。"
     }
   ]
 }
